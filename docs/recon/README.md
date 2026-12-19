@@ -50,7 +50,8 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 - 6× **IR2101S**, **confirmed** from the marking `IR2101S / 634P` ([detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)), one per half-bridge
 - **Two inputs per phase** (HIN + LIN) on J1D/J2D ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
 - Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
-- Logic level: 3.3 V-compatible ("3.3 V, 5 V and 15 V input logic compatible"; IRS2101 V_IH ≥ 2.5 V)
+- Logic level: **V_IH ≥ 3.0 V, V_IL ≤ 0.8 V** (IR PD60043). 5 V logic is comfortable. 3.3 V is marginal, so use a 5 V HCT buffer
+- **Internal pull-downs on HIN/LIN** (datasheet block diagram). Unconnected inputs mean that half-bridge is off
 - Driver supply: **12 V** from the on-board buck `U1D`, via J3D
 - Dead-time: **none in the IR2101**, so the MCU must provide it (general knowledge; confirm on the datasheet)
 

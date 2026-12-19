@@ -8,7 +8,7 @@ large catalogue of boards on hand, so the job is choosing, not sourcing.
 
 | Requirement | Value | Source |
 |---|---|---|
-| Gate-driver input logic level | **3.3 V is fine**. IR2101 family: "3.3 V, 5 V and 15 V input logic compatible". IRS2101 V_IH ≥ 2.5 V, V_IL ≤ 0.8 V | Infineon IR2101S listing; IRS2101 datasheet |
+| Gate-driver input logic level | **IR2101(S): V_IH ≥ 3.0 V, V_IL ≤ 0.8 V** (VCC 10–20 V). I_IN+ ≤ 10 µA at 5 V. Abs max V_IN = −0.3 V … VCC + 0.3 V. **Internal pull-downs** on HIN/LIN. 3.3 V logic clears V_IH by only 0.3 V, so **with a 3.3 V MCU, buffer through a 5 V-powered 74AHCT125/74HCT245** (V_IH ≈ 2 V, outputs 5 V). A 5 V MCU can drive the inputs directly | IR PD60043 Rev. O, static characteristics table and block diagram |
 | PWM outputs | **2 complementary pairs** (one per leg), each fanned out to 3 drivers' HIN/LIN on J1D/J2D, so 4 pins driving 12 inputs | [notebook](../lab-notebook/2026-12-20-gate-socket-ground-pins.md), [design-notes](design-notes.md) |
 | Hardware dead-time | **Required.** The IR2101 has none (general knowledge; check the datasheet) | — |
 | Fault / break input (hardware shutdown on overcurrent) | Strongly preferred | — |
