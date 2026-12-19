@@ -28,7 +28,7 @@ straight onto driver inputs: HA = HIN, LA = LIN. All four states, including
 coast, are available. With pull-downs on every input and the MCU absent, all
 MOSFETs are off: coast, and safe.
 
-## Leading option: 3 + 3 paralleled H-bridge
+## Option A: 3 + 3 paralleled H-bridge (reversible)
 
 The board has **6 half-bridges**: U/V/W (motor 1 side) and A/B/C (motor 2 side).
 Using only two of them would run each one at full motor current while four sit
@@ -85,12 +85,44 @@ pack is about 12 A per motor continuous, with launch peaks far higher.
 | Mower motor rated V / A / stall A | TBD | motor plate |
 | Per-half-bridge current (motor A ÷ 3) | TBD | |
 
-### If the mower only runs one direction
+## Option B: single-ended (one direction), 6 half-bridges in parallel
 
-All six low sides could switch together, with the six high sides as
-synchronous freewheel, wiring the motor between VBUS and the joined phases.
-That gives twice the parallelism of the H-bridge, but no reverse and no active
-braking.
+Kurt's proposal: drive the phases high and connect the motor's negative to
+ground. This is a **synchronous buck converter with the motor as its load**:
+
+```
+ U V W A B C ── all tied ──(+ M −)── power GND (battery −)
+```
+
+| State | All HIN | All LIN | Result |
+|---|---|---|---|
+| Drive | PWM, duty = speed (≤ ~95–98 %) | complement of HIN, with dead-time (or held low, so the body diodes freewheel) | motor sees duty × VBUS |
+| Brake | low | high | motor shorted through the low sides: dynamic braking |
+| Coast / idle | low | low | all off. Pull-downs hold this when the MCU is absent |
+
+- **Never hold HIN steadily high.** The IR2101 high side runs off a bootstrap
+  capacitor that recharges only while LO is on. At 100 % duty the high-side
+  gate voltage sags, and the MOSFET goes partly on and overheats. Cap the duty
+  below about 95–98 % (exact value TBD from the bootstrap cap and PWM frequency).
+- **Use all six half-bridges**, not three. Tie U/V/W/A/B/C together. Each
+  on-time then shares the current across 6 high sides and each off-time across
+  6 low sides. That's lower per-device conduction loss than the 3 + 3 H-bridge.
+  The paralleling rules in option A (same gate signal, symmetric links) still apply.
+- **The motor negative goes to the power ground**, with a heavy wire. Never to
+  the header GND pins. Where it lands relative to the R2D shunts decides what the
+  sensing sees:
+  - **bridge side of the shunts:** the drive (on-time) current flows through them
+  - **directly to battery −:** only the freewheel current does
+
+  Trace the shunt position before choosing.
+- **Gains:** simpler control, braking still available, lowest loss.
+- **Loses:** reverse.
+- **Fails on:** a shorted high-side MOSFET runs the motor flat out with
+  no way to stop it from the controller. Add a fuse and a contactor or
+  e-stop in battery positive. This is essential with a blade fitted.
+
+**Fit:** ideal for a blade motor (one direction). The 3 + 3 H-bridge is
+needed only if the motor must reverse (a drive motor).
 
 ## Optional: phase-voltage feedback (2×3 sockets)
 
