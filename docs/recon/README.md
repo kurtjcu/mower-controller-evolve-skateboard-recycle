@@ -63,7 +63,10 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 
 The power board is **"dumb"**: gate drivers, shunts and the 12 V buck only (Kurt).
 
-## Controller board
+## Controller board (dead; reference only)
+
+Kurt reports this board is **dead**. We won't use its MCU. Keep it as a map:
+an unpowered continuity trace shows how the original design used each header pin.
 
 - MCU `U1`: an LQFP-48 with an **ST logo**, probably an STM32 (part number hidden under magnet wires). Crystal `Y1`
 - Debug: 3-pin **SWD** header at the right edge
@@ -84,8 +87,7 @@ The power board is **"dumb"**: gate drivers, shunts and the 12 V buck only (Kurt
 ## Open questions
 
 - [ ] Pin map of each 2×3: which pin is which HIN/LIN? (Decides how our MCU connects.)
-- [ ] Pins on `J1DM`, `J3DM` and the `J2DM` pads
-- [ ] MCU part number. Does it have advanced timers (TIM1/TIM8) on the gate pins?
-- [ ] What was the `J2DM` rework for?
+- [ ] Pins on `J3D` and the two centre 2×4s. Trace them on the power board, using the dead controller's `J1DM`/`J3DM` as a guide
+- [ ] Do the `103` networks on the power board pull the driver inputs low (outputs safe with nothing plugged in)?
 - [ ] MOSFET part number, count per half-bridge, and the thermal path
 - [ ] Shunt values, and where their sense lines go

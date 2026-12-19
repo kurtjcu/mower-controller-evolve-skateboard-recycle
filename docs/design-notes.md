@@ -87,14 +87,11 @@ braking.
 
 ## Control options
 
-1. **Keep the original controller board and write our own firmware** for its
-   ST LQFP-48 MCU over the 3-pin `SWD` header. Halls, UART, radio, LM358 current
-   amps, EEPROM and the 12 V → 5 V → 3.3 V regulators are already there. Caveats:
-   - the MCU part isn't identified yet
-   - the gate pins may not be on a timer with complementary outputs and dead-time
-   - the board has unexplained magnet-wire rework on `J2DM`
-   - flashing means **erasing the original firmware for good**
-2. **Plug our MCU in where the controller board went**: drive the gate-driver
+1. ~~**Keep the original controller board and write our own firmware**~~:
+   **rejected 2026-12-20**. Kurt reports the controller board is dead. It stays
+   useful as a **reference only**: trace it unpowered to see how the original
+   design wired the gate headers, `J1DM` and the LM358 shunt amplifiers.
+2. **Plug our MCU in where the controller board went** (**chosen**): drive the gate-driver
    inputs through the two **2×3 headers** (U V W / C B A). Take 12 V from `J3D`.
    This needs the header pin map ([nets-and-testpoints.md](recon/nets-and-testpoints.md)).
    With 12 V there, a dev board can be powered through its own regulator.
@@ -105,4 +102,5 @@ braking.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-20 | Drive the power board from our own MCU via the 2×3 gate headers. The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
 | 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |

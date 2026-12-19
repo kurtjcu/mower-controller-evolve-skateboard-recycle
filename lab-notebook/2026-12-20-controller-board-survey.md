@@ -63,6 +63,13 @@ Photo: [photos/2026-12-20_controller_connector-side.jpg](../photos/2026-12-20_co
   2. **Plug our own MCU** into the power board's 2×3 (gate) and 2×4 (12 V, sense) headers instead. This needs only the pin map.
 - The `J2DM` rework is a caution flag for option 1. This board has been modified, and we don't know why.
 
+### Update (later the same day)
+
+Kurt reports the controller board is **dead**. Option 1 (reflash it) is
+dropped, and so are the follow-ups about its MCU part number and the `J2DM`
+rework. The board is kept as a wiring reference only. See the decision log in
+[design-notes.md](../docs/design-notes.md).
+
 ## Follow-ups
 
 - [ ] Photograph the controller board's **other side**, where the MCU's top marking may be clear of wires.
