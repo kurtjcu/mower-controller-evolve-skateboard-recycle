@@ -121,6 +121,15 @@ ground. This is a **synchronous buck converter with the motor as its load**:
   no way to stop it from the controller. Add a fuse and a contactor or
   e-stop in battery positive. This is essential with a blade fitted.
 
+**Operating target (Kurt): 60–80 % duty.** That rules out a plain relay or SSR,
+which only switch on/off and are far too slow to PWM at 16–20 kHz. It also
+means:
+- the bootstrap duty ceiling is a non-issue at 80 % maximum
+- the freewheel interval is 20–40 % of each cycle, so synchronous rectification
+  (switching LIN on rather than using body diodes) is worth it
+- the firmware should **ramp the duty** from 0 to the setpoint over 1–2 s (soft start), to
+  limit the blade motor's start-up current
+
 **Fit:** ideal for a blade motor (one direction). The 3 + 3 H-bridge is
 needed only if the motor must reverse (a drive motor).
 
