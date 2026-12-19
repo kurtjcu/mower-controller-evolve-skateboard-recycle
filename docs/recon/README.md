@@ -28,7 +28,7 @@ Still unknown: which skateboard model it came from, and its condition on arrival
 | `J1D` 2×4 (centre) | `J1DM` | **Gate drive, one motor**: 2 signals per phase (HIN + LIN ×3) + 2 pins TBD | Kurt's trace |
 | `J2D` 2×4 (centre) | `J2DM` (header removed, magnet-wire rework) | **Gate drive, the other motor**: same layout | Kurt's trace |
 | `J3D` 2×4 | `J3DM` 2×4 | **DC-DC converter: +12 V and GND** | Kurt's trace; `J3DM` silkscreen |
-| 2×3, bottom left | `J5DM`, silkscreen U V W | Edge row = 3× GND, inner row = 3 signals. **Probably phase-voltage sense, not gate drive.** Possibly unused for us | Kurt's continuity check; resistor dividers on the controller (guess) |
+| 2×3, bottom left | `J5DM`, silkscreen U V W | Edge row = 3× GND, inner row = 3 signals. **Phase-wire voltage feedback** (Kurt's inspection). Not needed for a brushed motor; optional uses in [design-notes](../design-notes.md#optional-phase-voltage-feedback-2-sockets) | Kurt's continuity check and inspection; resistor dividers on the controller |
 | 2×3, bottom right | 2×3, silkscreen C B A | Same as above, for the A/B/C motor | as above |
 
 Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).

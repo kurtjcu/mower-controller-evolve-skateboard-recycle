@@ -91,6 +91,22 @@ synchronous freewheel, wiring the motor between VBUS and the joined phases.
 That gives twice the parallelism of the H-bridge, but no reverse and no active
 braking.
 
+## Optional: phase-voltage feedback (2×3 sockets)
+
+The 2×3 sockets appear to carry phase-wire voltage feedback (GND row + 3
+signals per motor). A brushed motor doesn't need it, so leave it out of
+the first build. Two cheap uses later if wanted:
+
+- **Speed estimate without an encoder:** while coasting (all MOSFETs off),
+  the voltage across the motor terminals is back-EMF, which is proportional to speed.
+- **Power-up self-test:** with the bus current-limited, pulse each leg and check
+  that the phase voltage follows. This catches a shorted or open MOSFET before
+  the motor ever runs.
+
+Check the divider ratio first. If the dividers were on the controller board,
+the sockets may carry the **raw phase voltage** (up to the bus voltage), so the
+MCU input would need its own divider.
+
 ## Control options
 
 1. ~~**Keep the original controller board and write our own firmware**~~:
