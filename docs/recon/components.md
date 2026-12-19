@@ -19,7 +19,7 @@ checked), `likely` (marking lookup only), `guess`.
 | C100 | 1 | `157C` / `30161` | Tantalum, case D? | 150 µF 16 V (AVX code) | Buck output cap | | likely | top |
 | J3D | 1 | — | 2×4 female 2.54 mm | Header | Controller board connection | | observed (Kurt) | top |
 | J? (centre) | 2 | — | 2×4 female 2.54 mm | Header | Controller board connection | | observed (Kurt) | top |
-| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | One per motor. Hall-sensor pass-through? | | guess | top |
+| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | One per motor. Current-sense output? (board carries no hall signals, per Kurt) | | guess | top |
 | RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between the centre headers; pull-downs on driver inputs? | | guess | top |
 | Q? (underside) | ? | not read | ? | Power MOSFETs | Half-bridge switches, mounted to the heatsink | | observed (Kurt) | — |
 

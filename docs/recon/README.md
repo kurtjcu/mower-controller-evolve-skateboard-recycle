@@ -51,8 +51,9 @@ that plugged into the female headers (unconfirmed).
 - Bus voltage divider: TBD
 
 ### Logic and control
-- Original MCU: **not on this board**. It was on a separate controller board that plugged into the three 2×4 headers and also handled the hall sensors (Kurt)
-- Connectors: female headers. `J3D` 2×4 at top centre and two 2×4 in the middle (with `103` resistor networks between them) took the controller board. Two 2×3 headers sit in the bottom corners, one per motor, possibly hall pass-throughs (unconfirmed). A brushed mower motor needs no halls, so these may be unused
+- Original MCU: **not on this board**. It was on a separate controller board that plugged into the three 2×4 headers and handled the hall sensors directly (Kurt)
+- This board is **"dumb"**: gate drivers and current measurement only (Kurt)
+- Connectors: female headers. `J3D` 2×4 at top centre and two 2×4 in the middle (with `103` resistor networks between them) took the controller board. Two 2×3 headers sit in the bottom corners, one per motor, probably current-sense outputs (unconfirmed)
 - Logic supply: U1D, a TO-263-5 buck regulator, with a 68 µH inductor and a 150 µF/16 V tantalum `C100`. Output voltage TBD; probably ~12 V for the drivers
 - Remote / radio module: not on this board
 
@@ -61,5 +62,5 @@ that plugged into the female headers (unconfirmed).
 - [ ] What is on each header pin? (Most important. This decides how our MCU connects.)
 - [ ] MOSFET part number, count per half-bridge, and the thermal path
 - [ ] U1D output voltage, and whether it starts on bus power alone or needs an enable from the logic board
-- [ ] Shunt values, and where their sense lines go (to a header?)
+- [ ] Shunt values, and where their sense lines go. Do they reach the 2×3 headers? Is there an amplifier, or are they raw shunt voltage?
 - [ ] Is the original logic board still around?

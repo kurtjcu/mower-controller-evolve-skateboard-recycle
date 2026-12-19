@@ -48,7 +48,8 @@ Photo: [photos/2026-12-20_top_overview.jpg](../photos/2026-12-20_top_overview.jp
    - two 2×3 headers in the bottom corners
 10. **No microcontroller on this side.** There are no QFP/QFN parts or crystal, and no radio.
 11. Kurt confirmed the **power MOSFETs are on the back, mounted to the heatsink**. Part numbers aren't known yet.
-12. Kurt confirmed the **three 2×4 headers** (`J3D` and the two centre ones) took the **original controller board**, which also handled the **motor hall sensors** and other I/O. The two **2×3 headers** sit one per motor side (bottom left by U/V/W, bottom right by A/B/C), so they may be hall-sensor pass-throughs: 6 pins fits 5 V, GND, H1–H3 and temp (unconfirmed).
+12. Kurt confirmed the **three 2×4 headers** (`J3D` and the two centre ones) took the **original controller board**, which handled the **motor hall sensors** and other I/O.
+13. Kurt's view: this board is **"dumb"**. It only carries gate-drive silicon for the MOSFETs on the other side, plus current measurement. Hall sensors did not pass through it. The two **2×3 headers**, one per motor side (bottom left by U/V/W, bottom right by A/B/C), are therefore more likely **current-sense outputs** than hall pass-throughs (unconfirmed; needs a meter trace to the shunts).
 
 ## Result
 
