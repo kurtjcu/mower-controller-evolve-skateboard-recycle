@@ -62,6 +62,14 @@ Photo: [photos/2026-12-20_top_overview.jpg](../photos/2026-12-20_top_overview.jp
 - **The buck converter probably makes ~12 V for the gate drivers, not 5 V.** IR2101 VCC must be ≥10 V, and `157C` reads as 150 µF / 16 V in AVX tantalum coding, a voltage rating that suits a ~12 V rail. The 68 µH (`680`) inductor is typical of a LM2596/LM2576-class buck in a TO-263-5 package. The 5 V/3.3 V logic rail was probably on the missing logic board.
 - **63 V bulk caps** suggest a pack of 50 V or less (e.g. 10S ≈ 42 V or 12S ≈ 50 V). That's an inference from the cap rating, not a measurement.
 
+### Correction (later the same day)
+
+The 2×3 headers are **not** current-sense outputs. The
+[controller board survey](2026-12-20-controller-board-survey.md) shows its
+mating 2×3 headers labelled **U V W** and **C B A**, so they carry the
+**gate-drive signals**. Also, `J3DM` on the controller is silkscreened **+12V / GND**,
+which confirms the buck output is 12 V.
+
 ## Follow-ups
 
 - [ ] Photograph the **bottom/heatsink side**, then read the MOSFET markings (count per phase, part number).

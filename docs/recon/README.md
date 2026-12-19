@@ -9,22 +9,31 @@ Detailed records:
 - [components.md](components.md) — every identified part
 - [nets-and-testpoints.md](nets-and-testpoints.md) — traced connections and test points
 
-## Identification
+The ESC is a **two-board stack** by the same designer ("A.M."):
 
-| | |
-|---|---|
-| Board model / silkscreen | "Dual Motor Driver Board For Evolve Skateboards — By A.M." ([notebook](../../lab-notebook/2026-12-20-top-side-photo-survey.md)) |
-| Revision / date code | `20160404` on the silkscreen (probably 2016-04-04) |
-| Came from (board model, year) | TBD |
-| Condition on arrival | TBD (working? fault history?) |
-| Photos | [top overview](../../photos/2026-12-20_top_overview.jpg) |
+| | Power board | Controller board |
+|---|---|---|
+| Silkscreen | "Dual Motor Driver Board For Evolve Skateboards" | "Dual Motor Controller For Evolve Skateboards" |
+| Date code | `20160404` | `20160304` |
+| Designator suffix | `D` (e.g. `J3D`) | `DM` (e.g. `J3DM`) |
+| Photo | [top overview](../../photos/2026-12-20_top_overview.jpg) | [connector side](../../photos/2026-12-20_controller_connector-side.jpg) |
+| Notebook | [top-side survey](../../lab-notebook/2026-12-20-top-side-photo-survey.md) | [controller survey](../../lab-notebook/2026-12-20-controller-board-survey.md) |
 
-**Summary so far:** a dual-motor **power board** with 2 × 3 half-bridges. The
-gate drivers, bulk caps and a buck supply are on top, and the MOSFETs are on the
-underside, on the heatsink. There's no MCU, so control came from a separate board
-that plugged into the female headers (unconfirmed).
+Still unknown: which skateboard model it came from, and its condition on arrival.
 
-## Functional blocks
+## Board-to-board connectors
+
+| Power board (female) | Controller (male) | Carries | Evidence |
+|---|---|---|---|
+| 2×3, bottom left | `J5DM`, silkscreen U V W | **Gate drive, motor 1** (likely 3× HIN + 3× LIN) | silkscreen; Kurt |
+| 2×3, bottom right | 2×3, silkscreen C B A | **Gate drive, motor 2** | silkscreen; Kurt |
+| `J3D` 2×4 | `J3DM` 2×4 | **+12 V and GND** (plus 4 pins not yet known) | `J3DM` silkscreen |
+| 2×4 (centre) | `J1DM` 2×4 | Unknown. Current sense? It's near the LM358 | guess |
+| 2×4 (centre) | `J2DM`. **Header removed; pads reworked with magnet wire** | Unknown | photo |
+
+Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
+
+## Power board
 
 ### Power input
 - Battery connector: red and black leads soldered at the top right
@@ -33,34 +42,50 @@ that plugged into the female headers (unconfirmed).
 - Reverse-polarity / anti-spark protection: none seen on top
 
 ### Power stage (the part we want)
-- Topology: **two 3-phase bridges**. The phase pads are U/V/W (motor 1) and A/B/C (motor 2)
+- Topology: **6 half-bridges**, in two 3-phase groups: U/V/W (motor 1) and A/B/C (motor 2)
 - MOSFETs: on the **underside, mounted to the heatsink** (observed). Part number and count TBD
 - Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
-- Gate driver IC(s): 6× SOIC-8, marking read as **IR2101S** (likely), one per half-bridge
+- 6× SOIC-8, marking read as **IR2101S** (likely), one per half-bridge
 - Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
-- Interface: IR2101 has independent HIN/LIN inputs (from memory; check the datasheet)
+- Inputs: on the 2×3 headers (see the connector table above)
 - Logic level of inputs: TBD. The IR2101 threshold is about 3 V, so 3.3 V may be marginal (unconfirmed)
-- Gate-driver supply: probably ~12 V from the U1D buck (unconfirmed)
-- Built-in dead-time / shoot-through protection: **none in the IR2101**, so the MCU must provide it (unconfirmed)
+- Driver supply: **12 V** from the on-board buck `U1D` (confirmed by the `J3DM` silkscreen)
+- Dead-time / shoot-through protection: **none in the IR2101**, so the MCU must provide it (unconfirmed)
 
-### Current / voltage sensing
-- Shunts: two thick-wire loops at the top, one labelled R2D. These are likely wire current shunts (unconfirmed)
-- Current-sense amplifiers: none identified on top
-- Bus voltage divider: TBD
+### Current sensing
+- Two thick-wire loops at the top, one labelled R2D. These are likely wire current shunts (unconfirmed)
+- Amplification happens on the controller board (LM358) (unconfirmed)
 
-### Logic and control
-- Original MCU: **not on this board**. It was on a separate controller board that plugged into the three 2×4 headers and handled the hall sensors directly (Kurt)
-- This board is **"dumb"**: gate drivers and current measurement only (Kurt)
-- Connectors: female headers. `J3D` 2×4 at top centre and two 2×4 in the middle (with `103` resistor networks between them) took the controller board. Two 2×3 headers sit in the bottom corners, one per motor, probably current-sense outputs (unconfirmed)
-- Logic supply: U1D, a TO-263-5 buck regulator, with a 68 µH inductor and a 150 µF/16 V tantalum `C100`. Output voltage TBD; probably ~12 V for the drivers
-- Remote / radio module: not on this board
+### 12 V supply
+- `U1D`: a TO-263-5 buck regulator, with a 68 µH inductor and `C100` (150 µF/16 V tantalum)
+
+The power board is **"dumb"**: gate drivers, shunts and the 12 V buck only (Kurt).
+
+## Controller board
+
+- MCU `U1`: an LQFP-48 with an **ST logo**, probably an STM32 (part number hidden under magnet wires). Crystal `Y1`
+- Debug: 3-pin **SWD** header at the right edge
+- Supply: 12 V in on `J3DM`. Then `U5` (an ST DPAK regulator, likely 5 V) and `U6` **AMS1117** (likely 3.3 V)
+- Current sense: `U3` **LM358** dual op-amp, and `U4` SOIC-14 (unread)
+- `U9` + trimpot `R15` + a `PSEN` connection: power/pack sensing? (unconfirmed)
+- EEPROM: `U2`, Atmel AT24C16-class (likely)
+- Hall inputs: two 5-pin connectors on the left, with 100 Ω series and 10 kΩ pull-up networks
+- Other I/O:
+  - a third 5-pin connector on the left (power/switch?)
+  - `UART`, 4-pin
+  - `RLYCON`, 3-pin
+  - an `RL1` footprint
+  - `DAC`, 3-pin
+- Radio: a `YJ-1303S`-type daughter module (the remote receiver)
+- **Rework**: the `J2DM` header has been removed, and magnet wires run to the MCU and the radio
 
 ## Open questions
 
-- [ ] What is on each header pin? (Most important. This decides how our MCU connects.)
+- [ ] Pin map of each 2×3: which pin is which HIN/LIN? (Decides how our MCU connects.)
+- [ ] Pins on `J1DM`, `J3DM` and the `J2DM` pads
+- [ ] MCU part number. Does it have advanced timers (TIM1/TIM8) on the gate pins?
+- [ ] What was the `J2DM` rework for?
 - [ ] MOSFET part number, count per half-bridge, and the thermal path
-- [ ] U1D output voltage, and whether it starts on bus power alone or needs an enable from the logic board
-- [ ] Shunt values, and where their sense lines go. Do they reach the 2×3 headers? Is there an amplifier, or are they raw shunt voltage?
-- [ ] Is the original logic board still around?
+- [ ] Shunt values, and where their sense lines go

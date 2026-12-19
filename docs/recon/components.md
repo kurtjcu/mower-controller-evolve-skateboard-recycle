@@ -14,14 +14,45 @@ checked), `likely` (marking lookup only), `guess`.
 | C3D, C4D (area) | 2 | `nichicon 470µF 63V` | Radial electrolytic | Nichicon 470 µF 63 V | DC bus bulk | | confirmed (marking) | top |
 | C5D, C6D (area) | 2 | `85°C`, `B1218` / `B1330` (brand not legible) | Radial electrolytic | ? | DC bus bulk | | guess | top |
 | R2D + 1 more | 2 | none (bent wire) | Wire loop | Wire shunt? | Current sensing? | | guess | top |
-| U1D | 1 | not visible | TO-263-5 | Buck regulator (LM2596/LM2576-class?) | Low-voltage rail from the bus, probably ~12 V for the drivers | | guess | top |
+| U1D | 1 | not visible | TO-263-5 | Buck regulator (LM2596/LM2576-class?) | **12 V** rail from the bus, for the drivers and the controller (12 V confirmed by the `J3DM` silkscreen) | | guess (part) | top |
 | L (centre) | 1 | `680` | Shielded SMD power inductor | 68 µH | Buck inductor for U1D | | likely | top |
 | C100 | 1 | `157C` / `30161` | Tantalum, case D? | 150 µF 16 V (AVX code) | Buck output cap | | likely | top |
-| J3D | 1 | — | 2×4 female 2.54 mm | Header | Controller board connection | | observed (Kurt) | top |
+| J3D | 1 | — | 2×4 female 2.54 mm | Header | To the controller's `J3DM`: +12 V / GND (+ unknown pins) | | likely | top |
 | J? (centre) | 2 | — | 2×4 female 2.54 mm | Header | Controller board connection | | observed (Kurt) | top |
-| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | One per motor. Current-sense output? (board carries no hall signals, per Kurt) | | guess | top |
+| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | **Gate drive**, one per motor. Mates with controller `J5DM` (U V W) / (C B A) | | likely (mate silkscreen + Kurt) | top, [ctrl nb](../../lab-notebook/2026-12-20-controller-board-survey.md) |
 | RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between the centre headers; pull-downs on driver inputs? | | guess | top |
 | Q? (underside) | ? | not read | ? | Power MOSFETs | Half-bridge switches, mounted to the heatsink | | observed (Kurt) | — |
+
+## Controller board
+
+Photo: [connector side](../../photos/2026-12-20_controller_connector-side.jpg).
+Notebook: [controller survey](../../lab-notebook/2026-12-20-controller-board-survey.md).
+
+| Ref | Qty | Marking (verbatim) | Package | Identified as | Function | Datasheet | Confidence |
+|---|---|---|---|---|---|---|---|
+| U1 | 1 | ST logo; rest hidden under magnet wire | LQFP-48 | STM32? | Main MCU | | guess |
+| Y1 | 1 | not read | 4-pad SMD crystal | Crystal | MCU clock | | likely |
+| SWD | 1 | silkscreen `SWD` | 3-pin 2.54 mm TH | Debug header | SWDIO / SWCLK / GND? | | likely |
+| U5 | 1 | ST logo, rest not legible | DPAK | Linear regulator | 12 V → 5 V? | | guess |
+| U6 | 1 | `AMS1117` | SOT-223 | AMS1117 LDO | → 3.3 V? | | likely (marking) |
+| C24 | 1 | `157C` | Tantalum | 150 µF 16 V | Regulator input/output bulk | | likely |
+| U3 | 1 | `LM358` (TI logo) | SOIC-8 | LM358 dual op-amp | Shunt amplifier? | | likely (marking) |
+| U4 | 1 | not legible | SOIC-14 | ? (quad comparator / op-amp?) | ? | | guess |
+| U9 | 1 | not read | SOIC-8 | ? | Next to the `PSEN` pads and trimpot `R15`. Pack/power sense? | | guess |
+| U2 | 1 | `ATMLH6?? 16CM` | SOIC-8 | AT24C16-class EEPROM | Settings storage | | likely |
+| U10 | 1 | not read | SOT-23 | ? | Near the top-left 5-pin connector, `L6`, `D2` | | guess |
+| D2 | 1 | `M7` | SMA | 1N4007-class rectifier | Protection on the top-left connector? | | likely |
+| RN1, RN4 | 2 | `101` | 4-resistor array | 100 Ω | Hall input series resistors | | likely |
+| RN2, RN5 | 2 | `103` | 4-resistor array | 10 kΩ | Hall input pull-ups | | likely |
+| J5DM | 1 | silkscreen `U V W` | 2×3 male 2.54 mm | Header | Gate drive, motor 1 | | likely |
+| J?DM (top right) | 1 | silkscreen `C B A` | 2×3 male 2.54 mm | Header | Gate drive, motor 2 | | likely |
+| J3DM | 1 | silkscreen `+12V`, `GND` | 2×4 male SMD | Header | 12 V in from the power board | | likely |
+| J1DM | 1 | — | 2×4 male SMD | Header | Unknown (current sense?) | | guess |
+| J2DM | 1 | — | 2×4 SMD footprint, **header removed** | — | Pads reworked with magnet wire | | observed |
+| Radio | 1 | `YJ-1303S`? | Daughter module | 2.4 GHz receiver? | Remote link | | guess |
+| Left 5-pin ×3 | 3 | — | ~2.5 mm white wire-to-board | Connectors | 2× hall inputs (motor 1/2), 1× unknown | | likely (halls) |
+| UART | 1 | silkscreen `UART` | 4-pin white | Connector | Serial | | likely |
+| RLYCON | 1 | silkscreen `RLYCON` | 3-pin white | Connector | Relay control | | likely |
 
 ## Marking lookup tips
 

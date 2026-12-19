@@ -87,12 +87,17 @@ braking.
 
 ## Control options
 
-1. **Keep the original MCU, reflash it**: not available, because the
-   controller board is separate and the power board has no MCU.
+1. **Keep the original controller board and write our own firmware** for its
+   ST LQFP-48 MCU over the 3-pin `SWD` header. Halls, UART, radio, LM358 current
+   amps, EEPROM and the 12 V → 5 V → 3.3 V regulators are already there. Caveats:
+   - the MCU part isn't identified yet
+   - the gate pins may not be on a timer with complementary outputs and dead-time
+   - the board has unexplained magnet-wire rework on `J2DM`
+   - flashing means **erasing the original firmware for good**
 2. **Plug our MCU in where the controller board went**: drive the gate-driver
-   inputs through the 2×4 headers. This needs the header pin map
-   ([nets-and-testpoints.md](recon/nets-and-testpoints.md)). This is now the
-   expected route.
+   inputs through the two **2×3 headers** (U V W / C B A). Take 12 V from `J3D`.
+   This needs the header pin map ([nets-and-testpoints.md](recon/nets-and-testpoints.md)).
+   With 12 V there, a dev board can be powered through its own regulator.
 3. **Use only the MOSFETs**: bypass the on-board gate drive with our own
    driver. Last resort, most rework.
 
