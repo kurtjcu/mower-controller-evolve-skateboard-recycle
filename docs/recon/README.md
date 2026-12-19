@@ -9,52 +9,88 @@ Detailed records:
 - [components.md](components.md) — every identified part
 - [nets-and-testpoints.md](nets-and-testpoints.md) — traced connections and test points
 
-## Identification
+The ESC is a **two-board stack** by the same designer ("A.M."):
 
-| | |
-|---|---|
-| Board model / silkscreen | TBD |
-| Revision / date code | TBD |
-| Came from (board model, year) | TBD |
-| Condition on arrival | TBD (working? fault history?) |
-| Photos | [photos/](../../photos/) |
+| | Power board | Controller board |
+|---|---|---|
+| Silkscreen | "Dual Motor Driver Board For Evolve Skateboards" | "Dual Motor Controller For Evolve Skateboards" |
+| Date code | `20160404` | `20160304` |
+| Designator suffix | `D` (e.g. `J3D`) | `DM` (e.g. `J3DM`) |
+| Photo | [top overview](../../photos/2026-12-20_top_overview.jpg) | [connector side](../../photos/2026-12-20_controller_connector-side.jpg) |
+| Notebook | [top-side survey](../../lab-notebook/2026-12-20-top-side-photo-survey.md) | [controller survey](../../lab-notebook/2026-12-20-controller-board-survey.md) |
 
-## Functional blocks
+Still unknown: which skateboard model it came from, and its condition on arrival.
 
-Fill in as each block is identified. Link to photos and notebook entries.
+## Board-to-board connectors
+
+| Power board (female) | Controller (male) | Carries | Evidence |
+|---|---|---|---|
+| `J1D` 2×4 (centre) | `J1DM` | **Gate drive, one motor**: 2 signals per phase (HIN + LIN ×3) + 2 pins TBD | Kurt's trace |
+| `J2D` 2×4 (centre) | `J2DM` (header removed, magnet-wire rework) | **Gate drive, the other motor**: same layout | Kurt's trace |
+| `J3D` 2×4 | `J3DM` 2×4 | **DC-DC converter: +12 V and GND** | Kurt's trace; `J3DM` silkscreen |
+| 2×3, bottom left | `J5DM`, silkscreen U V W | Edge row = 3× GND, inner row = 3 signals. **Phase-wire voltage feedback** (Kurt's inspection). Not needed for a brushed motor; optional uses in [design-notes](../design-notes.md#optional-phase-voltage-feedback-2-sockets) | Kurt's continuity check and inspection; resistor dividers on the controller |
+| 2×3, bottom right | 2×3, silkscreen C B A | Same as above, for the A/B/C motor | as above |
+
+Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
+
+## Power board
 
 ### Power input
-- Battery connector: TBD
-- Bus voltage range (from pack spec): TBD
-- Bulk capacitance: TBD
-- Reverse-polarity / anti-spark protection: TBD
+- Battery connector: red and black leads soldered at the top right
+- Bus voltage range: TBD. The 63 V bulk caps suggest a pack of 50 V or less (unconfirmed)
+- Bulk capacitance: 2× Nichicon 470 µF 63 V, plus 2× electrolytics of unknown value
+- Reverse-polarity / anti-spark protection: none seen on top
 
 ### Power stage (the part we want)
-- Topology: 3-phase bridge? one per motor (2 motors → 6 half-bridges?) TBD
-- MOSFETs: part number, count, package — TBD
-- Phase output connectors: TBD
+- Topology: **6 half-bridges**, in two 3-phase groups: U/V/W (motor 1) and A/B/C (motor 2)
+- MOSFETs: on the **underside, mounted to the heatsink** under thermal paste (observed). **Not being dismounted** ([decision](../design-notes.md#decision-log)). Rds(on) and thermal limits will be measured in-circuit. Vds is likely ≥ 60 V (inference from the 63 V caps and the 60 V LM2596HVS)
+- Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
-- Gate driver IC(s): TBD
-- Interface: 6× independent PWM / 3× PWM + enable / SPI-configured? TBD
-- Logic level of inputs: TBD
-- Gate-driver supply (bootstrap? charge pump?): TBD
-- Built-in dead-time / shoot-through protection: TBD
+- 6× **IR2101S**, **confirmed** from the marking `IR2101S / 634P` ([detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)), one per half-bridge
+- **Two inputs per phase** (HIN + LIN) on J1D/J2D ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
+- Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
+- Logic level: 3.3 V-compatible ("3.3 V, 5 V and 15 V input logic compatible"; IRS2101 V_IH ≥ 2.5 V)
+- Driver supply: **12 V** from the on-board buck `U1D`, via J3D
+- Dead-time: **none in the IR2101**, so the MCU must provide it (general knowledge; confirm on the datasheet)
 
-### Current / voltage sensing
-- Shunts (value, low-side or inline phase): TBD
-- Current-sense amplifiers: TBD
-- Bus voltage divider: TBD
+### Current sensing
+- Two thick-wire loops at the top, one labelled R2D. These are likely wire current shunts (unconfirmed)
+- Amplification happens on the controller board (LM358) (unconfirmed)
 
-### Logic and control
-- Original MCU: TBD
-- Debug header (SWD/JTAG pads?): TBD
-- Logic regulators (rails present): TBD
-- Remote / radio module: TBD
-- Other I/O (lights, buttons, UART): TBD
+### 12 V supply
+- `U1D`: **LM2596HVS-12** (confirmed marking). Fixed 12 V out, **60 V max in**. Needs the bus at about ≥ 14–15 V to regulate. 33 µH inductor, `C100` 150 µF tantalum
+- **Green corrosion on U1D's middle lead.** Inspect and clean it before power-up
+
+The power board is **"dumb"**: gate drivers, shunts and the 12 V buck only (Kurt).
+
+## Controller board (dead; reference only)
+
+Kurt reports this board is **dead**. We won't use its MCU. Keep it as a map:
+an unpowered continuity trace shows how the original design used each header pin.
+
+- MCU `U1`: an LQFP-48 with an **ST logo**, probably an STM32 (part number hidden under magnet wires). Crystal `Y1`
+- Debug: 3-pin **SWD** header at the right edge
+- Supply: 12 V in on `J3DM`. Then `U5` (an ST DPAK regulator, likely 5 V) and `U6` **AMS1117** (likely 3.3 V)
+- Current sense: `U3` **LM358** dual op-amp, and `U4` SOIC-14 (unread)
+- `U9` + trimpot `R15` + a `PSEN` connection: power/pack sensing? (unconfirmed)
+- EEPROM: `U2`, Atmel AT24C16-class (likely)
+- Hall inputs: two 5-pin connectors on the left, with 100 Ω series and 10 kΩ pull-up networks
+- Other I/O:
+  - a third 5-pin connector on the left (power/switch?)
+  - `UART`, 4-pin
+  - `RLYCON`, 3-pin
+  - an `RL1` footprint
+  - `DAC`, 3-pin
+- Radio: a `YJ-1303S`-type daughter module (the remote receiver)
+- **Rework**: the `J2DM` header has been removed, and magnet wires run to the MCU and the radio
 
 ## Open questions
 
-- [ ] Can we drive the gate driver's inputs directly, cutting or isolating the original MCU?
-- [ ] Is the gate-driver supply produced on-board from the bus, or does it rely on the MCU enabling it?
-- [ ] What current can the bridge actually handle continuously (thermal path)?
+- [ ] J1D / J2D pin map: which pin is HIN/LIN for each phase, and what the other 2 pins are
+- [ ] Which motor is on J1D and which is on J2D
+- [ ] Confirm the 2×3s are phase-voltage sense (inner pins go to the phase nodes through resistors?)
+- [ ] Remaining pins on `J3D` (besides 12 V and GND)
+- [ ] Do the `103` networks between J1D and J2D pull the driver inputs low (outputs safe with nothing plugged in)?
+- [ ] MOSFET Rds(on) per half-bridge (in-circuit: known current, measure the drop) and the thermal limit (staged load test)
+- [ ] Shunt values, and where their sense lines go

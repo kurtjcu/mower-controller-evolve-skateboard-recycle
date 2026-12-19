@@ -13,6 +13,9 @@ GPS location and device details in EXIF, and this is a public repo.
    uv run scripts/resize_photos.py photos/_raw photos
    ```
 
+   The script re-encodes every photo, so Pixel "Motion Photo" files (`*.MP.jpg`)
+   come out as plain still JPEGs, with the embedded video dropped.
+
 3. Rename to the convention below and reference the photo from a notebook entry.
 
 ## Naming

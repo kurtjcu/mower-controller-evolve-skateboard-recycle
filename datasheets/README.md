@@ -6,4 +6,5 @@ git-ignored.
 
 | Part | Manufacturer | Function on board | Link |
 |---|---|---|---|
-| | | | |
+| IR2101S | Infineon (International Rectifier) | Gate driver, 6× on the power board | [Infineon product redirect](https://www.infineon.com/api/redirect/ispn/IR2101S) |
+| IRS2101 (related part, for threshold reference) | Infineon | — | [IRS2101 datasheet](https://www.infineon.cn/assets/row/public/documents/24/49/infineon-irs2101-datasheet-en.pdf) |
