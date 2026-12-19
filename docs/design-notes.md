@@ -23,6 +23,11 @@ A brushed DC motor sits between two half-bridge outputs (phases A and B):
 | Brake | off | on | off | on | motor shorted through low sides |
 | Coast | off | off | off | off | freewheel through body diodes |
 
+With IR2101 drivers (HIN + LIN per phase on J1D/J2D), each column above maps
+straight onto driver inputs: HA = HIN, LA = LIN. All four states, including
+coast, are available. With pull-downs on every input and the MCU absent, all
+MOSFETs are off: coast, and safe.
+
 ## Leading option: 3 + 3 paralleled H-bridge
 
 The board has **6 half-bridges**: U/V/W (motor 1 side) and A/B/C (motor 2 side).
@@ -48,9 +53,10 @@ idle. Instead, tie each motor's three phases together:
    signal, and likewise all three LINs, so the edges line up. Driving them from
    three separate timer channels risks one half-bridge switching early and
    taking the whole transient.
-2. **Dead-time is ours to make.** The IR2101 has none (unconfirmed, check the
-   datasheet), so the MCU's complementary PWM must insert it. Measure it at the
-   gates on a scope before applying bus power. See [SAFETY.md](SAFETY.md).
+2. **Dead-time is ours to make.** The IR2101 has none (general knowledge;
+   confirm on the datasheet), so the MCU's complementary PWM must insert it.
+   Measure it at HO/LO on a scope with only the 12 V gate supply up, before any
+   bus power. See [SAFETY.md](SAFETY.md).
 3. **Symmetric output links.** Join the U, V and W pads with short wires of the
    same length and gauge (or a busbar) to one motor terminal. Unequal links
    force unequal current sharing, especially during switching.
@@ -92,7 +98,8 @@ braking.
    useful as a **reference only**: trace it unpowered to see how the original
    design wired the gate headers, `J1DM` and the LM358 shunt amplifiers.
 2. **Plug our MCU in where the controller board went** (**chosen**): drive the gate-driver
-   inputs through the two **2×3 headers** (U V W / C B A). Take 12 V from `J3D`.
+   inputs through **J1D and J2D** (HIN + LIN per phase). Take 12 V from `J3D`.
+   The 2×3 sockets (phase-voltage sense?) can likely be ignored.
    This needs the header pin map ([nets-and-testpoints.md](recon/nets-and-testpoints.md)).
    With 12 V there, a dev board can be powered through its own regulator.
 3. **Use only the MOSFETs**: bypass the on-board gate drive with our own
@@ -102,5 +109,5 @@ braking.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
-| 2026-12-20 | Drive the power board from our own MCU via the 2×3 gate headers. The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
+| 2026-12-20 | Drive the power board from our own MCU via J1D/J2D (gate drive, HIN + LIN per phase). The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
 | 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |

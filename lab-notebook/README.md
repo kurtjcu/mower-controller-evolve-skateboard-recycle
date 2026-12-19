@@ -16,4 +16,5 @@ Rules:
 | Date | Entry | Summary |
 |---|---|---|
 | 2026-12-20 | [Top-side photo survey](2026-12-20-top-side-photo-survey.md) | Dual-motor power board (2×3 phases). IR2101S drivers, buck supply, no MCU on board, so control comes via the female headers |
-| 2026-12-20 | [Controller board survey](2026-12-20-controller-board-survey.md) | ST LQFP-48 MCU with an SWD header. Gate drive on the 2×3 headers (U V W / C B A). `J3DM` = +12 V. `J2DM` reworked with magnet wire |
+| 2026-12-20 | [Controller board survey](2026-12-20-controller-board-survey.md) | ST LQFP-48 MCU with an SWD header. 2×3 headers (U V W / C B A), first read as gate drive (later revised, see below). `J3DM` = +12 V. `J2DM` reworked with magnet wire |
+| 2026-12-20 | [Gate socket ground pins](2026-12-20-gate-socket-ground-pins.md) | On each 2×3 the edge row is GND, with 3 signals. **Update:** the gate drive is on J1D/J2D (2 signals per phase, so IR2101). The 2×3s are probably phase-voltage sense. J3D = DC-DC |

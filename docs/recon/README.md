@@ -25,11 +25,11 @@ Still unknown: which skateboard model it came from, and its condition on arrival
 
 | Power board (female) | Controller (male) | Carries | Evidence |
 |---|---|---|---|
-| 2×3, bottom left | `J5DM`, silkscreen U V W | **Gate drive, motor 1** (likely 3× HIN + 3× LIN) | silkscreen; Kurt |
-| 2×3, bottom right | 2×3, silkscreen C B A | **Gate drive, motor 2** | silkscreen; Kurt |
-| `J3D` 2×4 | `J3DM` 2×4 | **+12 V and GND** (plus 4 pins not yet known) | `J3DM` silkscreen |
-| 2×4 (centre) | `J1DM` 2×4 | Unknown. Current sense? It's near the LM358 | guess |
-| 2×4 (centre) | `J2DM`. **Header removed; pads reworked with magnet wire** | Unknown | photo |
+| `J1D` 2×4 (centre) | `J1DM` | **Gate drive, one motor**: 2 signals per phase (HIN + LIN ×3) + 2 pins TBD | Kurt's trace |
+| `J2D` 2×4 (centre) | `J2DM` (header removed, magnet-wire rework) | **Gate drive, the other motor**: same layout | Kurt's trace |
+| `J3D` 2×4 | `J3DM` 2×4 | **DC-DC converter: +12 V and GND** | Kurt's trace; `J3DM` silkscreen |
+| 2×3, bottom left | `J5DM`, silkscreen U V W | Edge row = 3× GND, inner row = 3 signals. **Probably phase-voltage sense, not gate drive.** Possibly unused for us | Kurt's continuity check; resistor dividers on the controller (guess) |
+| 2×3, bottom right | 2×3, silkscreen C B A | Same as above, for the A/B/C motor | as above |
 
 Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 
@@ -47,12 +47,12 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 - Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
-- 6× SOIC-8, marking read as **IR2101S** (likely), one per half-bridge
+- 6× SOIC-8, marking **`IR210?S`** (4th character not legible), one per half-bridge
+- **Two inputs per phase** (HIN + LIN) on J1D/J2D, which fits the **IR2101S** ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
 - Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
-- Inputs: on the 2×3 headers (see the connector table above)
-- Logic level of inputs: TBD. The IR2101 threshold is about 3 V, so 3.3 V may be marginal (unconfirmed)
-- Driver supply: **12 V** from the on-board buck `U1D` (confirmed by the `J3DM` silkscreen)
-- Dead-time / shoot-through protection: **none in the IR2101**, so the MCU must provide it (unconfirmed)
+- Logic level: 3.3 V-compatible ("3.3 V, 5 V and 15 V input logic compatible"; IRS2101 V_IH ≥ 2.5 V)
+- Driver supply: **12 V** from the on-board buck `U1D`, via J3D
+- Dead-time: **none in the IR2101**, so the MCU must provide it (general knowledge; confirm on the datasheet)
 
 ### Current sensing
 - Two thick-wire loops at the top, one labelled R2D. These are likely wire current shunts (unconfirmed)
@@ -86,8 +86,10 @@ an unpowered continuity trace shows how the original design used each header pin
 
 ## Open questions
 
-- [ ] Pin map of each 2×3: which pin is which HIN/LIN? (Decides how our MCU connects.)
-- [ ] Pins on `J3D` and the two centre 2×4s. Trace them on the power board, using the dead controller's `J1DM`/`J3DM` as a guide
-- [ ] Do the `103` networks on the power board pull the driver inputs low (outputs safe with nothing plugged in)?
+- [ ] J1D / J2D pin map: which pin is HIN/LIN for each phase, and what the other 2 pins are
+- [ ] Which motor is on J1D and which is on J2D
+- [ ] Confirm the 2×3s are phase-voltage sense (inner pins go to the phase nodes through resistors?)
+- [ ] Remaining pins on `J3D` (besides 12 V and GND)
+- [ ] Do the `103` networks between J1D and J2D pull the driver inputs low (outputs safe with nothing plugged in)?
 - [ ] MOSFET part number, count per half-bridge, and the thermal path
 - [ ] Shunt values, and where their sense lines go

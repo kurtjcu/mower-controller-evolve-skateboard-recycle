@@ -1,16 +1,16 @@
 # Controller (MCU) selection
 
 The original controller board is dead (see the [design-notes decision log](design-notes.md#decision-log)).
-Our own MCU drives the power board's **2×3 gate headers** directly. There's a
+Our own MCU drives the power board's gate-drive sockets **J1D and J2D** directly. There's a
 large catalogue of boards on hand, so the job is choosing, not sourcing.
 
 ## Requirements
 
 | Requirement | Value | Source |
 |---|---|---|
-| Gate-driver input logic level | **3.3 V is fine**. IR2101 family: "3.3 V, 5 V and 15 V input logic compatible". IRS2101 V_IH ≥ 2.5 V, V_IL ≤ 0.8 V | Infineon IR2101S listing; IRS2101 datasheet (check against the IR2101S datasheet PD60043) |
-| PWM outputs | 2 complementary pairs (one per leg), each fanned out to 3 drivers' HIN/LIN, so 4 pins driving 12 inputs | [design-notes](design-notes.md) (3 + 3 paralleled H-bridge) |
-| Hardware dead-time | **Required.** The IR2101 has no internal dead-time (general knowledge; check the datasheet) | — |
+| Gate-driver input logic level | **3.3 V is fine**. IR2101 family: "3.3 V, 5 V and 15 V input logic compatible". IRS2101 V_IH ≥ 2.5 V, V_IL ≤ 0.8 V | Infineon IR2101S listing; IRS2101 datasheet |
+| PWM outputs | **2 complementary pairs** (one per leg), each fanned out to 3 drivers' HIN/LIN on J1D/J2D, so 4 pins driving 12 inputs | [notebook](../lab-notebook/2026-12-20-gate-socket-ground-pins.md), [design-notes](design-notes.md) |
+| Hardware dead-time | **Required.** The IR2101 has none (general knowledge; check the datasheet) | — |
 | Fault / break input (hardware shutdown on overcurrent) | Strongly preferred | — |
 | ADC channels | Current (×2 shunts), bus voltage, throttle, temperature | recon |
 | PWM frequency | ~16–20 kHz | design-notes |
@@ -31,7 +31,7 @@ large catalogue of boards on hand, so the job is choosing, not sourcing.
 
 - During reset and boot the MCU pins float or toggle. The power board must hold
   every HIN/LIN **low** on its own. Check whether its `103` resistor networks are
-  pull-downs. If not, add 10 kΩ pull-downs at the 2×3 headers.
+  pull-downs. If not, add 10 kΩ pull-downs at J1D/J2D.
 - Bring up the PWM with **no bus voltage** (12 V gate supply only) and check
   the dead-time on a scope before any bus power. See [SAFETY.md](SAFETY.md).
 - Route a hardware overcurrent comparator to the fault input. Don't rely on

@@ -70,6 +70,10 @@ mating 2×3 headers labelled **U V W** and **C B A**, so they carry the
 **gate-drive signals**. Also, `J3DM` on the controller is silkscreened **+12V / GND**,
 which confirms the buck output is 12 V.
 
+**Second correction:** a later trace put the gate drive on **J1D/J2D**. The
+2×3s are probably phase-voltage sense. See
+[gate socket notebook](2026-12-20-gate-socket-ground-pins.md).
+
 ## Follow-ups
 
 - [ ] Photograph the **bottom/heatsink side**, then read the MOSFET markings (count per phase, part number).

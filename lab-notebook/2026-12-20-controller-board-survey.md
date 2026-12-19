@@ -63,7 +63,13 @@ Photo: [photos/2026-12-20_controller_connector-side.jpg](../photos/2026-12-20_co
   2. **Plug our own MCU** into the power board's 2×3 (gate) and 2×4 (12 V, sense) headers instead. This needs only the pin map.
 - The `J2DM` rework is a caution flag for option 1. This board has been modified, and we don't know why.
 
-### Update (later the same day)
+### Update (later the same day): connector roles revised
+
+Tracing the power board showed the **gate drive is on J1D/J2D** (2 signals per
+phase), not on the 2×3s. The 2×3s are probably phase-voltage sense. See
+[gate socket notebook](2026-12-20-gate-socket-ground-pins.md).
+
+### Update (later the same day): controller dead
 
 Kurt reports the controller board is **dead**. Option 1 (reflash it) is
 dropped, and so are the follow-ups about its MCU part number and the `J2DM`

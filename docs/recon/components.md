@@ -8,7 +8,7 @@ checked), `likely` (marking lookup only), `guess`.
 
 | Ref | Qty | Marking (verbatim) | Package | Identified as | Function | Datasheet | Confidence | Photo / notebook |
 |---|---|---|---|---|---|---|---|---|
-| U1x (x = U,V,W,A,B,C) | 6 | `IR2101S` + date/lot lines (partly legible) | SOIC-8 | IR2101S | High/low-side gate driver, one per half-bridge | TBD | likely | [top](../../photos/2026-12-20_top_overview.jpg), [nb](../../lab-notebook/2026-12-20-top-side-photo-survey.md) |
+| U1x (x = U,V,W,A,B,C) | 6 | `IR210?S` / `833P 1??2` / `H YN?A` (4th char not legible) | SOIC-8 | IR2101S (2 inputs per phase on J1D/J2D, per [notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md)) | High/low-side gate driver, one per half-bridge. No internal dead-time | [IR2101S](https://www.infineon.com/api/redirect/ispn/IR2101S) | likely | [top](../../photos/2026-12-20_top_overview.jpg), [nb](../../lab-notebook/2026-12-20-top-side-photo-survey.md) |
 | D1x | 6 | `RS1M` | SMA | RS1M 1 A 1000 V fast-recovery diode | Bootstrap diode for the driver | TBD | likely | top, nb |
 | D2x | 6 | not read | SMA | ? | Next to each phase pad (TVS/clamp?) | | guess | top |
 | C3D, C4D (area) | 2 | `nichicon 470µF 63V` | Radial electrolytic | Nichicon 470 µF 63 V | DC bus bulk | | confirmed (marking) | top |
@@ -17,10 +17,10 @@ checked), `likely` (marking lookup only), `guess`.
 | U1D | 1 | not visible | TO-263-5 | Buck regulator (LM2596/LM2576-class?) | **12 V** rail from the bus, for the drivers and the controller (12 V confirmed by the `J3DM` silkscreen) | | guess (part) | top |
 | L (centre) | 1 | `680` | Shielded SMD power inductor | 68 µH | Buck inductor for U1D | | likely | top |
 | C100 | 1 | `157C` / `30161` | Tantalum, case D? | 150 µF 16 V (AVX code) | Buck output cap | | likely | top |
-| J3D | 1 | — | 2×4 female 2.54 mm | Header | To the controller's `J3DM`: +12 V / GND (+ unknown pins) | | likely | top |
-| J? (centre) | 2 | — | 2×4 female 2.54 mm | Header | Controller board connection | | observed (Kurt) | top |
-| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | **Gate drive**, one per motor. Mates with controller `J5DM` (U V W) / (C B A) | | likely (mate silkscreen + Kurt) | top, [ctrl nb](../../lab-notebook/2026-12-20-controller-board-survey.md) |
-| RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between the centre headers; pull-downs on driver inputs? | | guess | top |
+| J3D | 1 | — | 2×4 female 2.54 mm | Header | DC-DC converter output: +12 V / GND | | observed (Kurt) | top |
+| J1D, J2D (centre) | 2 | — | 2×4 female 2.54 mm | Header | **Gate drive**, one motor each: HIN + LIN per phase (6) + 2 TBD | | observed (Kurt) | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
+| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | Edge row GND + 3 signals. Phase-voltage sense? Possibly unused | | guess | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
+| RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between J1D and J2D. Pull-downs on the driver inputs? | | guess | top |
 | Q? (underside) | ? | not read | ? | Power MOSFETs | Half-bridge switches, mounted to the heatsink | | observed (Kurt) | — |
 
 ## Controller board
@@ -44,10 +44,10 @@ Notebook: [controller survey](../../lab-notebook/2026-12-20-controller-board-sur
 | D2 | 1 | `M7` | SMA | 1N4007-class rectifier | Protection on the top-left connector? | | likely |
 | RN1, RN4 | 2 | `101` | 4-resistor array | 100 Ω | Hall input series resistors | | likely |
 | RN2, RN5 | 2 | `103` | 4-resistor array | 10 kΩ | Hall input pull-ups | | likely |
-| J5DM | 1 | silkscreen `U V W` | 2×3 male 2.54 mm | Header | Gate drive, motor 1 | | likely |
-| J?DM (top right) | 1 | silkscreen `C B A` | 2×3 male 2.54 mm | Header | Gate drive, motor 2 | | likely |
+| J5DM | 1 | silkscreen `U V W` | 2×3 male 2.54 mm | Header | Phase-voltage sense via resistor dividers? (motor 1) | | guess |
+| J?DM (top right) | 1 | silkscreen `C B A` | 2×3 male 2.54 mm | Header | Phase-voltage sense? (motor 2) | | guess |
 | J3DM | 1 | silkscreen `+12V`, `GND` | 2×4 male SMD | Header | 12 V in from the power board | | likely |
-| J1DM | 1 | — | 2×4 male SMD | Header | Unknown (current sense?) | | guess |
+| J1DM | 1 | — | 2×4 male SMD | Header | Gate drive out, one motor | | likely (Kurt's trace of J1D) |
 | J2DM | 1 | — | 2×4 SMD footprint, **header removed** | — | Pads reworked with magnet wire | | observed |
 | Radio | 1 | `YJ-1303S`? | Daughter module | 2.4 GHz receiver? | Remote link | | guess |
 | Left 5-pin ×3 | 3 | — | ~2.5 mm white wire-to-board | Connectors | 2× hall inputs (motor 1/2), 1× unknown | | likely (halls) |
