@@ -23,24 +23,81 @@ A brushed DC motor sits between two half-bridge outputs (phases A and B):
 | Brake | off | on | off | on | motor shorted through low sides |
 | Coast | off | off | off | off | freewheel through body diodes |
 
-Phase C is spare. It could be paralleled with A or B for extra current
-(only if the driver allows synchronised switching), or left unused.
+## Leading option: 3 + 3 paralleled H-bridge
 
-If the mower only ever runs one direction, a single half-bridge (motor
-between the phase output and VBUS or GND) is enough.
+The board has **6 half-bridges**: U/V/W (motor 1 side) and A/B/C (motor 2 side).
+Using only two of them would run each one at full motor current while four sit
+idle. Instead, tie each motor's three phases together:
+
+```
+   U ─┐                      ┌─ A
+   V ─┼── leg 1 ──( M )── leg 2 ──┼─ B
+   W ─┘                      └─ C
+```
+
+- **Leg 1** = U ∥ V ∥ W, **leg 2** = A ∥ B ∥ C. Each half-bridge then carries
+  about ⅓ of the motor current, and the conduction loss per device drops to
+  about 1/9 (I²R).
+- The truth table above applies unchanged, with HA = U/V/W high sides together,
+  LA = U/V/W low sides together, and so on.
+- The heat is spread over every MOSFET on the shared heatsink.
+
+### Rules for paralleling safely
+
+1. **One PWM signal per gate group.** All three HINs of a leg get the *same*
+   signal, and likewise all three LINs, so the edges line up. Driving them from
+   three separate timer channels risks one half-bridge switching early and
+   taking the whole transient.
+2. **Dead-time is ours to make.** The IR2101 has none (unconfirmed, check the
+   datasheet), so the MCU's complementary PWM must insert it. Measure it at the
+   gates on a scope before applying bus power. See [SAFETY.md](SAFETY.md).
+3. **Symmetric output links.** Join the U, V and W pads with short wires of the
+   same length and gauge (or a busbar) to one motor terminal. Unequal links
+   force unequal current sharing, especially during switching.
+4. **Sharing is good in conduction, weaker in switching.** MOSFET Rds(on) rises
+   with temperature, which pushes current away from a hot device. Switching
+   transients don't self-balance, so they depend on rules 1 and 3. Keep the PWM
+   frequency moderate (~16–20 kHz) to limit switching loss.
+5. **Current sensing.** The per-motor wire shunts (if that's what they are)
+   would then measure leg 1 and leg 2 bridge currents. That's enough for
+   overcurrent trip and current limiting. Confirm where they sit first.
+6. **Prove one half-bridge, then a leg, then the pair.** Never commission all
+   six at once.
+
+### Capacity: unknown until the back side is read
+
+Whether this drove 2× 500 W motors can't be judged from the top side. The
+answer comes from the **MOSFET part number and count** (Rds(on), current
+rating, package) and the **pack voltage**. For scale, 500 W at a ~42 V (10S)
+pack is about 12 A per motor continuous, with launch peaks far higher.
+
+| Input | Value | Source |
+|---|---|---|
+| MOSFET part / Rds(on) / count per half-bridge | TBD | back-side photo |
+| Pack voltage | TBD | |
+| Mower motor rated V / A / stall A | TBD | motor plate |
+| Per-half-bridge current (motor A ÷ 3) | TBD | |
+
+### If the mower only runs one direction
+
+All six low sides could switch together, with the six high sides as
+synchronous freewheel, wiring the motor between VBUS and the joined phases.
+That gives twice the parallelism of the H-bridge, but no reverse and no active
+braking.
 
 ## Control options
 
-1. **Keep the original MCU, reflash it** — only viable if the MCU is a common
-   part with an open debug port (e.g. an STM32 with SWD exposed). Simplest wiring.
-2. **Replace the MCU's role** — isolate or remove the original MCU and drive the
-   gate-driver inputs from our own board. Requires the gate-driver pin map
-   ([nets-and-testpoints.md](recon/nets-and-testpoints.md)).
-3. **Use only the MOSFETs** — bypass the on-board gate drive with our own
-   driver. Last resort; most rework.
+1. **Keep the original MCU, reflash it**: not available, because the
+   controller board is separate and the power board has no MCU.
+2. **Plug our MCU in where the controller board went**: drive the gate-driver
+   inputs through the 2×4 headers. This needs the header pin map
+   ([nets-and-testpoints.md](recon/nets-and-testpoints.md)). This is now the
+   expected route.
+3. **Use only the MOSFETs**: bypass the on-board gate drive with our own
+   driver. Last resort, most rework.
 
 ## Decision log
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
-| | | | |
+| 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |

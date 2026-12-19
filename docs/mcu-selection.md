@@ -9,7 +9,7 @@ questions. Until then, this page collects the requirements.
 | Requirement | Value | Source |
 |---|---|---|
 | Gate-driver input logic level | TBD (3.3 V / 5 V) | gate-driver datasheet |
-| Number of PWM outputs needed | TBD (2 complementary pairs for an H-bridge, or 4 independent) | design-notes |
+| Number of PWM outputs needed | 2 complementary pairs (one per leg), each fanned out to 3 drivers' HIN/LIN, so 4 pins driving 12 inputs | [design-notes](design-notes.md) (3 + 3 paralleled H-bridge) |
 | Hardware dead-time insertion needed? | TBD (only if the driver lacks it) | gate-driver datasheet |
 | Fault input / break input (shutdown on overcurrent) | Strongly preferred | — |
 | ADC channels (current, bus voltage, throttle, temperature) | TBD | recon |
