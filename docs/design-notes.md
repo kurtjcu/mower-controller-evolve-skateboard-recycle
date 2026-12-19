@@ -150,6 +150,29 @@ means:
   driving, and the duty headroom runs out at about the same point.
 - Requires a **bus-voltage ADC channel** (divider sized for 50.4 V max + margin).
 
+### MVP: fixed duty (Kurt, 2026-12-20)
+
+Keep the first build simple: **no voltage compensation.** Fixed **75 % duty**:
+
+| 12S state | V_bus | Motor sees |
+|---|---|---|
+| full | 50.4 V | 37.8 V (≈ 10S nominal) |
+| nominal | 44.4 V | 33.3 V |
+| ~3.5 V/cell | 42 V | 31.5 V |
+
+It never exceeds what the motor ran on with 10S. The motor just slows a little
+as the pack drains. The upper bound is 83 % (= 42 V at a full pack).
+
+MVP feature set:
+- option B wiring (single-ended, all 6 half-bridges in parallel), synchronous rectification
+- PWM ~16–20 kHz, **fixed 75 %**
+- **soft-start ramp**, 0 → 75 % over ~1–2 s
+- on/off input (switch). Off or MCU reset leaves all inputs low, so the bridge is off
+- hardware: **fuse + e-stop/contactor** in battery positive, and a **plug-in LiPo cell
+  alarm** on the balance lead (instead of a firmware LVC)
+
+Deferred: voltage-compensated duty, firmware LVC, current limiting, braking.
+
 ### Board voltage margins on 12S (50.4 V max)
 
 | Part | Rating | Margin at 50.4 V | Status |
@@ -204,7 +227,8 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
-| 2026-12-20 | Run the Ryobi 36 V motor from a 12S LiPo with voltage-compensated duty (≤ 42 V effective), LVC at 42 V bus | The motor is proven on 10S. 12S is the pack on hand. Kurt doesn't want to over-volt the motor | Kurt |
+| 2026-12-20 | **MVP = fixed 75 % duty**, soft start, on/off. No voltage compensation. LVC by a plug-in cell alarm | Keep the first build simple. 75 % never exceeds 37.8 V on a full 12S pack | Kurt |
+| 2026-12-20 | (Later) Run the Ryobi 36 V motor from a 12S LiPo with voltage-compensated duty (≤ 42 V effective), LVC at 42 V bus | The motor is proven on 10S. 12S is the pack on hand. Kurt doesn't want to over-volt the motor | Kurt |
 | 2026-12-20 | **Don't dismount the MOSFETs** (under thermal paste on the heatsink). Characterise them in-circuit instead: measure Rds(on) from the voltage drop at a known current, and find the thermal limits by staged load tests with a heatsink temperature probe | Disassembly risks the thermal interface for little gain. The 63 V caps and 60 V LM2596HVS suggest ≥ 60 V parts | Kurt |
 | 2026-12-20 | Drive the power board from our own MCU via J1D/J2D (gate drive, HIN + LIN per phase). The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
 | 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |
