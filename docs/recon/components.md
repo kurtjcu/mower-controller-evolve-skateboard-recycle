@@ -8,18 +8,21 @@ checked), `likely` (marking lookup only), `guess`.
 
 | Ref | Qty | Marking (verbatim) | Package | Identified as | Function | Datasheet | Confidence | Photo / notebook |
 |---|---|---|---|---|---|---|---|---|
-| U1x (x = U,V,W,A,B,C) | 6 | `IR210?S` / `833P 1??2` / `H YN?A` (4th char not legible) | SOIC-8 | IR2101S (2 inputs per phase on J1D/J2D, per [notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md)) | High/low-side gate driver, one per half-bridge. No internal dead-time | [IR2101S](https://www.infineon.com/api/redirect/ispn/IR2101S) | likely | [top](../../photos/2026-12-20_top_overview.jpg), [nb](../../lab-notebook/2026-12-20-top-side-photo-survey.md) |
+| U1x (x = U,V,W,A,B,C) | 6 | `IR2101S` / `634P` / IR logo / `H 7N7A` | SOIC-8 | **IR2101S** | High/low-side gate driver, one per half-bridge. HIN + LIN, no internal dead-time | [IR2101S](https://www.infineon.com/api/redirect/ispn/IR2101S) | confirmed (marking, [detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)) |
+| R3x, R7x | 12 | `1000` | 0805/1206 | 100 Ω | Gate resistors? | | likely |
+| R4x–R10x (others) | many | `473` | 0805 | 47 kΩ | Bias / gate pull-down? | | likely |
+| R11x | 6 | `1003` | 1206 | 100 kΩ | Beside the phase pad and D2x. Top of the phase-feedback divider? | | guess | [top](../../photos/2026-12-20_top_overview.jpg), [nb](../../lab-notebook/2026-12-20-top-side-photo-survey.md) |
 | D1x | 6 | `RS1M` | SMA | RS1M 1 A 1000 V fast-recovery diode | Bootstrap diode for the driver | TBD | likely | top, nb |
-| D2x | 6 | not read | SMA | ? | Next to each phase pad (TVS/clamp?) | | guess | top |
+| D2x | 6 | `YV` + small logo | SMA | ? | Next to each phase pad (TVS/clamp?) | | guess | detail photos |
 | C3D, C4D (area) | 2 | `nichicon 470µF 63V` | Radial electrolytic | Nichicon 470 µF 63 V | DC bus bulk | | confirmed (marking) | top |
 | C5D, C6D (area) | 2 | `85°C`, `B1218` / `B1330` (brand not legible) | Radial electrolytic | ? | DC bus bulk | | guess | top |
 | R2D + 1 more | 2 | none (bent wire) | Wire loop | Wire shunt? | Current sensing? | | guess | top |
-| U1D | 1 | not visible | TO-263-5 | Buck regulator (LM2596/LM2576-class?) | **12 V** rail from the bus, for the drivers and the controller (12 V confirmed by the `J3DM` silkscreen) | | guess (part) | top |
-| L (centre) | 1 | `680` | Shielded SMD power inductor | 68 µH | Buck inductor for U1D | | likely | top |
+| U1D | 1 | NS logo, `YTM41RRP`, `LM2596HVS`, `-12`, `P+` | TO-263-5 | **LM2596HVS-12** (60 V max input, fixed 12 V) | **12 V** rail from the bus, for the drivers. **Corrosion on the middle lead**, inspect it | | confirmed (marking) | detail photos |
+| L (centre) | 1 | `330` (earlier misread upside down as `680`) | Shielded SMD power inductor | 33 µH | Buck inductor for U1D | | likely | detail photos |
 | C100 | 1 | `157C` / `30161` | Tantalum, case D? | 150 µF 16 V (AVX code) | Buck output cap | | likely | top |
 | J3D | 1 | — | 2×4 female 2.54 mm | Header | DC-DC converter output: +12 V / GND | | observed (Kurt) | top |
 | J1D, J2D (centre) | 2 | — | 2×4 female 2.54 mm | Header | **Gate drive**, one motor each: HIN + LIN per phase (6) + 2 TBD | | observed (Kurt) | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
-| J? (bottom corners) | 2 | — | 2×3 female 2.54 mm | Header | Edge row GND + 3 signals. Phase-voltage sense? Possibly unused | | guess | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
+| J4D (bottom right) + 1 (bottom left) | 2 | — | 2×3 female 2.54 mm | Header | Edge row GND + 3 signals. Phase-voltage feedback. Unused for us | | likely | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
 | RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between J1D and J2D. Pull-downs on the driver inputs? | | guess | top |
 | Q? (underside) | ? | not read | ? | Power MOSFETs | Half-bridge switches, mounted to the heatsink | | observed (Kurt) | — |
 

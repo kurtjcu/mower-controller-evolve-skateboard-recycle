@@ -47,8 +47,8 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 - Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
-- 6× SOIC-8, marking **`IR210?S`** (4th character not legible), one per half-bridge
-- **Two inputs per phase** (HIN + LIN) on J1D/J2D, which fits the **IR2101S** ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
+- 6× **IR2101S**, **confirmed** from the marking `IR2101S / 634P` ([detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)), one per half-bridge
+- **Two inputs per phase** (HIN + LIN) on J1D/J2D ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
 - Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
 - Logic level: 3.3 V-compatible ("3.3 V, 5 V and 15 V input logic compatible"; IRS2101 V_IH ≥ 2.5 V)
 - Driver supply: **12 V** from the on-board buck `U1D`, via J3D
@@ -59,7 +59,8 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 - Amplification happens on the controller board (LM358) (unconfirmed)
 
 ### 12 V supply
-- `U1D`: a TO-263-5 buck regulator, with a 68 µH inductor and `C100` (150 µF/16 V tantalum)
+- `U1D`: **LM2596HVS-12** (confirmed marking). Fixed 12 V out, **60 V max in**. Needs the bus at about ≥ 14–15 V to regulate. 33 µH inductor, `C100` 150 µF tantalum
+- **Green corrosion on U1D's middle lead.** Inspect and clean it before power-up
 
 The power board is **"dumb"**: gate drivers, shunts and the 12 V buck only (Kurt).
 
