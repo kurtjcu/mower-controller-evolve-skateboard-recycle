@@ -15,4 +15,4 @@ Rules:
 
 | Date | Entry | Summary |
 |---|---|---|
-| | | |
+| 2026-12-20 | [Top-side photo survey](2026-12-20-top-side-photo-survey.md) | Dual-motor power board (2×3 phases). IR2101S drivers, buck supply, no MCU on board, so control comes via the female headers |

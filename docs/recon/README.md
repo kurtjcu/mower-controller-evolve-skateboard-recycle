@@ -13,48 +13,53 @@ Detailed records:
 
 | | |
 |---|---|
-| Board model / silkscreen | TBD |
-| Revision / date code | TBD |
+| Board model / silkscreen | "Dual Motor Driver Board For Evolve Skateboards — By A.M." ([notebook](../../lab-notebook/2026-12-20-top-side-photo-survey.md)) |
+| Revision / date code | `20160404` on the silkscreen (probably 2016-04-04) |
 | Came from (board model, year) | TBD |
 | Condition on arrival | TBD (working? fault history?) |
-| Photos | [photos/](../../photos/) |
+| Photos | [top overview](../../photos/2026-12-20_top_overview.jpg) |
+
+**Summary so far:** a dual-motor **power board** with 2 × 3 half-bridges. The
+gate drivers, bulk caps and a buck supply are on top, and the MOSFETs are on the
+underside, on the heatsink. There's no MCU, so control came from a separate board
+that plugged into the female headers (unconfirmed).
 
 ## Functional blocks
 
-Fill in as each block is identified. Link to photos and notebook entries.
-
 ### Power input
-- Battery connector: TBD
-- Bus voltage range (from pack spec): TBD
-- Bulk capacitance: TBD
-- Reverse-polarity / anti-spark protection: TBD
+- Battery connector: red and black leads soldered at the top right
+- Bus voltage range: TBD. The 63 V bulk caps suggest a pack of 50 V or less (unconfirmed)
+- Bulk capacitance: 2× Nichicon 470 µF 63 V, plus 2× electrolytics of unknown value
+- Reverse-polarity / anti-spark protection: none seen on top
 
 ### Power stage (the part we want)
-- Topology: 3-phase bridge? one per motor (2 motors → 6 half-bridges?) TBD
-- MOSFETs: part number, count, package — TBD
-- Phase output connectors: TBD
+- Topology: **two 3-phase bridges**. The phase pads are U/V/W (motor 1) and A/B/C (motor 2)
+- MOSFETs: on the **underside, mounted to the heatsink** (observed). Part number and count TBD
+- Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
-- Gate driver IC(s): TBD
-- Interface: 6× independent PWM / 3× PWM + enable / SPI-configured? TBD
-- Logic level of inputs: TBD
-- Gate-driver supply (bootstrap? charge pump?): TBD
-- Built-in dead-time / shoot-through protection: TBD
+- Gate driver IC(s): 6× SOIC-8, marking read as **IR2101S** (likely), one per half-bridge
+- Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
+- Interface: IR2101 has independent HIN/LIN inputs (from memory; check the datasheet)
+- Logic level of inputs: TBD. The IR2101 threshold is about 3 V, so 3.3 V may be marginal (unconfirmed)
+- Gate-driver supply: probably ~12 V from the U1D buck (unconfirmed)
+- Built-in dead-time / shoot-through protection: **none in the IR2101**, so the MCU must provide it (unconfirmed)
 
 ### Current / voltage sensing
-- Shunts (value, low-side or inline phase): TBD
-- Current-sense amplifiers: TBD
+- Shunts: two thick-wire loops at the top, one labelled R2D. These are likely wire current shunts (unconfirmed)
+- Current-sense amplifiers: none identified on top
 - Bus voltage divider: TBD
 
 ### Logic and control
-- Original MCU: TBD
-- Debug header (SWD/JTAG pads?): TBD
-- Logic regulators (rails present): TBD
-- Remote / radio module: TBD
-- Other I/O (lights, buttons, UART): TBD
+- Original MCU: **not on this board**. It was on a separate controller board that plugged into the three 2×4 headers and also handled the hall sensors (Kurt)
+- Connectors: female headers. `J3D` 2×4 at top centre and two 2×4 in the middle (with `103` resistor networks between them) took the controller board. Two 2×3 headers sit in the bottom corners, one per motor, possibly hall pass-throughs (unconfirmed). A brushed mower motor needs no halls, so these may be unused
+- Logic supply: U1D, a TO-263-5 buck regulator, with a 68 µH inductor and a 150 µF/16 V tantalum `C100`. Output voltage TBD; probably ~12 V for the drivers
+- Remote / radio module: not on this board
 
 ## Open questions
 
-- [ ] Can we drive the gate driver's inputs directly, cutting or isolating the original MCU?
-- [ ] Is the gate-driver supply produced on-board from the bus, or does it rely on the MCU enabling it?
-- [ ] What current can the bridge actually handle continuously (thermal path)?
+- [ ] What is on each header pin? (Most important. This decides how our MCU connects.)
+- [ ] MOSFET part number, count per half-bridge, and the thermal path
+- [ ] U1D output voltage, and whether it starts on bus power alone or needs an enable from the logic board
+- [ ] Shunt values, and where their sense lines go (to a header?)
+- [ ] Is the original logic board still around?
