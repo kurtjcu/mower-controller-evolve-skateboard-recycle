@@ -12,7 +12,14 @@
 ## Current phase: recon (no GSD yet)
 
 The work right now is documentation and bench testing, not code. GSD is not
-in use yet; it may be adopted once firmware work starts. Until then:
+in use yet. It may be adopted once firmware work starts.
+
+OpenSpec is installed (`openspec/`, skills in `.agents/skills/` symlinked
+from `.claude/skills/`) for spec-driven changes when they are wanted. Recon
+findings themselves live in the lab notebook and `docs/recon/`, not in
+OpenSpec specs.
+
+Until then:
 
 - Discoveries go in a dated `lab-notebook/` entry (copy `TEMPLATE.md`).
 - Confirmed facts get promoted into `docs/recon/` with a link back to the
