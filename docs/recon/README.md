@@ -43,7 +43,7 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 
 ### Power stage (the part we want)
 - Topology: **6 half-bridges**, in two 3-phase groups: U/V/W (motor 1) and A/B/C (motor 2)
-- MOSFETs: on the **underside, mounted to the heatsink** (observed). Part number and count TBD
+- MOSFETs: on the **underside, mounted to the heatsink** under thermal paste (observed). **Not being dismounted** ([decision](../design-notes.md#decision-log)). Rds(on) and thermal limits will be measured in-circuit. Vds is likely ≥ 60 V (inference from the 63 V caps and the 60 V LM2596HVS)
 - Phase outputs: wires soldered directly to the pads labelled U, V, W, A, B, C
 
 ### Gate drive
@@ -92,5 +92,5 @@ an unpowered continuity trace shows how the original design used each header pin
 - [ ] Confirm the 2×3s are phase-voltage sense (inner pins go to the phase nodes through resistors?)
 - [ ] Remaining pins on `J3D` (besides 12 V and GND)
 - [ ] Do the `103` networks between J1D and J2D pull the driver inputs low (outputs safe with nothing plugged in)?
-- [ ] MOSFET part number, count per half-bridge, and the thermal path
+- [ ] MOSFET Rds(on) per half-bridge (in-circuit: known current, measure the drop) and the thermal limit (staged load test)
 - [ ] Shunt values, and where their sense lines go

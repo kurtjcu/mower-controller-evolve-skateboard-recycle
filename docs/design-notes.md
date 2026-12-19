@@ -70,16 +70,17 @@ idle. Instead, tie each motor's three phases together:
 6. **Prove one half-bridge, then a leg, then the pair.** Never commission all
    six at once.
 
-### Capacity: unknown until the back side is read
+### Capacity: measure it in-circuit
 
-Whether this drove 2× 500 W motors can't be judged from the top side. The
-answer comes from the **MOSFET part number and count** (Rds(on), current
-rating, package) and the **pack voltage**. For scale, 500 W at a ~42 V (10S)
+The MOSFETs stay on the heatsink, unidentified. Capacity comes from
+measurement: Rds(on) per half-bridge from the voltage drop at a known current,
+then staged load tests with a heatsink temperature probe. For scale, 500 W at a ~42 V (10S)
 pack is about 12 A per motor continuous, with launch peaks far higher.
 
 | Input | Value | Source |
 |---|---|---|
-| MOSFET part / Rds(on) / count per half-bridge | TBD | back-side photo |
+| Rds(on) per half-bridge | TBD | in-circuit drop at a known current |
+| Thermal limit | TBD | staged load test with a heatsink probe |
 | Pack voltage | TBD | |
 | Mower motor rated V / A / stall A | TBD | motor plate |
 | Per-half-bridge current (motor A ÷ 3) | TBD | |
@@ -125,5 +126,6 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-20 | **Don't dismount the MOSFETs** (under thermal paste on the heatsink). Characterise them in-circuit instead: measure Rds(on) from the voltage drop at a known current, and find the thermal limits by staged load tests with a heatsink temperature probe | Disassembly risks the thermal interface for little gain. The 63 V caps and 60 V LM2596HVS suggest ≥ 60 V parts | Kurt |
 | 2026-12-20 | Drive the power board from our own MCU via J1D/J2D (gate drive, HIN + LIN per phase). The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
 | 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |
