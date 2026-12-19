@@ -130,6 +130,43 @@ means:
 - the firmware should **ramp the duty** from 0 to the setpoint over 1–2 s (soft start), to
   limit the blade motor's start-up current
 
+### Pack and motor (Kurt, 2026-12-20)
+
+- **Motor:** brushed, from an old **Ryobi 36 V** mower. It has already run well on a
+  **10S LiPo** (≈ 37 V nominal, 42 V full, "a little over original").
+- **Pack available:** a **12S LiPo** (50.4 V full, 44.4 V nominal). Kurt doesn't want
+  to over-volt the motor.
+- **So: make 12S look like 10S.** Voltage-compensated duty:
+  `duty = V_target / V_bus`, with V_target ≈ 37–40 V and a **hard ceiling of 42 V
+  effective**.
+
+  | 12S state | V_bus | duty for 37 V | duty for 42 V |
+  |---|---|---|---|
+  | full | 50.4 V | 73 % | 83 % |
+  | nominal | 44.4 V | 83 % | 95 % |
+  | ~3.5 V/cell | 42 V | 88 % | ~95 % (ceiling) |
+
+- **LiPo low-voltage cutoff** at ≈ 3.5 V/cell = **42 V** bus. The firmware stops
+  driving, and the duty headroom runs out at about the same point.
+- Requires a **bus-voltage ADC channel** (divider sized for 50.4 V max + margin).
+
+### Board voltage margins on 12S (50.4 V max)
+
+| Part | Rating | Margin at 50.4 V | Status |
+|---|---|---|---|
+| Nichicon bulk caps | 63 V | 80 % of rating | OK |
+| LM2596HVS-12 | 60 V max in | 10 V | OK |
+| IR2101 high side | 600 V offset | large | OK |
+| **MOSFETs** | **unknown** | likely 60 V-class (inferred from the 10S design + the 63 V/60 V parts) | **must confirm before running on 12S** |
+
+The ESC was most likely designed for Evolve's 10S (42 V) packs. On 60 V parts,
+50.4 V plus switching overshoot is workable but tight. On 40 V parts it would
+fail. Ways to confirm without dismounting:
+1. a macro photo of any MOSFET marking visible at the paste edge
+2. a **current-limited blocking test**: all gates held low, bench supply across one
+   high side (VBUS → phase pad), limit ≈ 1 mA, step up to ≈ 55 V. No
+   conduction means V(BR)DSS > 55 V. Non-destructive at 1 mA. Needs a > 50 V supply.
+
 **Fit:** ideal for a blade motor (one direction). The 3 + 3 H-bridge is
 needed only if the motor must reverse (a drive motor).
 
@@ -167,6 +204,7 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-20 | Run the Ryobi 36 V motor from a 12S LiPo with voltage-compensated duty (≤ 42 V effective), LVC at 42 V bus | The motor is proven on 10S. 12S is the pack on hand. Kurt doesn't want to over-volt the motor | Kurt |
 | 2026-12-20 | **Don't dismount the MOSFETs** (under thermal paste on the heatsink). Characterise them in-circuit instead: measure Rds(on) from the voltage drop at a known current, and find the thermal limits by staged load tests with a heatsink temperature probe | Disassembly risks the thermal interface for little gain. The 63 V caps and 60 V LM2596HVS suggest ≥ 60 V parts | Kurt |
 | 2026-12-20 | Drive the power board from our own MCU via J1D/J2D (gate drive, HIN + LIN per phase). The original controller is reference only | Kurt: the controller board is dead | [controller survey](../lab-notebook/2026-12-20-controller-board-survey.md) |
 | 2026-12-20 | Plan around paralleling all 6 half-bridges (3 + 3 H-bridge), not 2 of 6 | Board has 2 × 3 half-bridges on a shared heatsink. Using 2 of 6 would overload them while 4 idle | [top-side survey](../lab-notebook/2026-12-20-top-side-photo-survey.md) |
