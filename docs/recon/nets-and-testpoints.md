@@ -23,12 +23,60 @@ Source: [gate socket notebook](../../lab-notebook/2026-12-20-gate-socket-ground-
 | 2×3 bottom left | 3 + 3 | Edge row = GND. Inner row = 3 signals: phase-voltage sense? | GND row measured. Signals TBD |
 | 2×3 bottom right | 3 + 3 | Same | as above |
 
+### What the top photo shows (2026-12-20)
+
+- Silkscreen: **J2D is the left** 2×4 (the U/V/W side) and **J1D the right** (the A/B/C side).
+- Bundles of 2–3 parallel traces run from the U/V/W drivers toward J2D, and from the A/B/C
+  drivers toward J1D. So the hypothesis is **J2D = U/V/W motor, J1D = A/B/C motor**.
+- Both are **SMD headers**. The pads are under the header bodies, and several traces drop into
+  vias, so pin-level mapping from the photo isn't reliable.
+- 4× `103` resistor networks (4 × 10 kΩ each = 16 resistors) sit between the two headers,
+  with pads on the header signal lines. Probably pull-downs on the 12 driver inputs.
+
+### Meter check sheet (unpowered, continuity mode)
+
+IR2101 SOIC-8 pin 1 is at the dot. Pins 1–4 are down one side (VCC, HIN, LIN, COM),
+and pins 5–8 come back up the other (LO, VS, HO, VB).
+
+| # | Probe | Expect | Settles |
+|---|---|---|---|
+| 1 | Driver U pin 2 → each J2D pad | one pad beeps | U HIN pin |
+| 2 | Driver U pin 3 → each J2D pad | one pad beeps | U LIN pin |
+| 3–6 | Same for drivers V and W | | V/W HIN/LIN pins |
+| 7–12 | Same for drivers A, B and C against J1D | | A/B/C HIN/LIN pins |
+| 13 | Spare 2 pads of each header → GND (battery −) | beep = GND | spare pins |
+| 14 | Spare 2 pads → driver pin 1 (VCC 12 V) | beep = 12 V | spare pins |
+| 15 | Any header signal pad → GND, **resistance mode** | ~10 kΩ = pull-down present | idle safety |
+| 16 | Same pad → 12 V, resistance mode | ~10 kΩ = pull-up (bad: would turn the MOSFET on at idle) | idle safety |
+
+If a driver input doesn't beep to J2D, try J1D. The motor split hypothesis may
+be wrong.
+
 ### J1D / J2D pin map (to fill in)
 
-| Socket | Pin | Net (driver + pin) | Phase | Measured how |
+**Pin numbering (ours):** orient the board as in
+[the top photo](../../photos/2026-12-20_top_overview.jpg), with the Nichicon caps at the top.
+Number each header's sockets row by row from the top: 1 = top-left, 2 = top-right,
+3 = second-row left, … 8 = bottom-right.
+
+| Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J1D | 1–8 | | | |
-| J2D | 1–8 | | | |
+| J2D | 1 | | | |
+| J2D | 2 | | | |
+| J2D | 3 | | | |
+| J2D | 4 | | | |
+| J2D | 5 | | | |
+| J2D | 6 | | | |
+| J2D | 7 | | | |
+| J2D | 8 | | | |
+| J1D | 1 | | | |
+| J1D | 2 | | | |
+| J1D | 3 | | | |
+| J1D | 4 | | | |
+| J1D | 5 | | | |
+| J1D | 6 | | | |
+| J1D | 7 | | | |
+| J1D | 8 | | | |
 
 ## Gate-driver pin map (IR2101S, likely)
 
