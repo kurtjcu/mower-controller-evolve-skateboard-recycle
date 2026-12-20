@@ -115,6 +115,25 @@ On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 > **Test:** board unpowered. Bench supply in CC at ~2 A (≤ 3 V limit) across one shunt
 > loop's ends. Measure mV from battery − to pin 3 and to pin 6. ~0 mV = true GND, a few mV =
 > sense. R_shunt = V/I.
+>
+> **Shunt position (Kurt, 2026-12-20): low-side, from the bridge return to GND.**
+> One shunt per motor bridge. Not yet confirmed by measurement.
+> - **In MVP wiring option B (motor − to battery −):**
+>   - While the high side is on, the motor current bypasses the shunt.
+>   - It only carries the freewheel current through the low side. That current
+>     flows from GND up into the bridge, so the sense voltage is **negative**.
+>   - An ATmega ADC can't read it, and an input below −0.5 V is out of spec.
+> - **Alternative that suits the shunt:** wire the motor from battery + to the
+>   paralleled phases (low-side drive).
+>   - The low side becomes the drive switch, so the shunt reads a **positive**
+>     motor current during LIN on-time. The high side carries the freewheel
+>     current.
+>   - The bootstrap caps recharge on every drive pulse.
+>   - The firmware duty maps to LIN, not HIN.
+>   - With paralleled bridges, the current splits across both motor shunts.
+> - **Either way:** the signal is only a few mV per 10 A at ~mΩ, so it needs
+>   amplification. The original controller had an LM358 for this. Alternatively,
+>   use an external Hall sensor (ACS758) in the motor lead.
 
 **J2D complete and confirmed (2026-12-20).** The first pass logged the top row as HIN,
 because the U/V/W drivers' "top-left middle" pin was taken as pin 2. Those chips are
