@@ -85,8 +85,9 @@ header then lies as **2 rows of 4**.
 
 - **Why this scheme is right:** it makes every pair `(1,2) (3,4) (5,6) (7,8)` one phase,
   or the shunt/GND pair. Odd/even then splits cleanly into HIN/LIN.
-- That's what you'd expect if a designer numbered the header properly. The pin-1 position
-  is from the silkscreen, but the odd/even scheme itself is **inferred**.
+- That's what you'd expect if a designer numbered the header properly.
+- **Confirmed by Kurt on the board (2026-12-20):** the pin-1 circle is at the top-right
+  in this view, and the numbering above is correct.
 
 > **Superseded: IC-style numbering (used until 2026-12-20).** Earlier tables counted the top row
 > 1-2-3-4 left → right and the bottom row 8-7-6-5. Pin 1 was taken at the top-left. That was
