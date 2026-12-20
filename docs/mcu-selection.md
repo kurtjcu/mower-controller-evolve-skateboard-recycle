@@ -48,7 +48,13 @@ the Nano covers it.
 - For the mower, where the rail will carry motor noise, feed a separate 5 V buck module
   (or a 7805) from the 12 V rail into the Nano's **5V** pin, and leave VIN unconnected.
 
-- **PWM:** 20 kHz (TOP = 400 at 16 MHz), with 1 µs dead time (16 counts).
+- **PWM:** 20 kHz (TOP = 400 at 16 MHz), with **2 µs dead time** (32 counts).
+  - This is conservative on purpose. The IR2101 itself needs only about
+    150–220 ns per switch, with a 50 ns mismatch between outputs (PD60043).
+  - The real limit is the MOSFET turn-off time. Those MOSFETs are unidentified.
+  - If R3x/R7x (100 Ω) are the gate resistors, a gate of about 10 nF takes about
+    1.4 µs to fall below threshold. That is **(unconfirmed)**.
+  - Measure the LO/HO fall time on a scope before reducing the dead time.
 - **Low-side minimum:** the low side stays on for at least 5% of each period, to
   keep the bootstrap caps charged.
 - **Firmware:** [firmware/nano-mvp](../firmware/nano-mvp/). Build with

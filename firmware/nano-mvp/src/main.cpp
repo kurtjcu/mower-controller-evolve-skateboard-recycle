@@ -25,7 +25,12 @@
 
 // ---- Parameters -------------------------------------------------------------
 const uint16_t TOP = 400;         // 16 MHz / (2 * 400) = 20 kHz
-const uint16_t DEAD = 16;         // counts. 62.5 ns each, so 1.0 us per edge
+// Dead time in counts. Each count is 62.5 ns, so 32 counts = 2.0 us per edge.
+// This is deliberately conservative. The MOSFET part number is unknown, and
+// R3x/R7x (100 ohm) may be the gate resistors. If so, a ~10 nF gate takes
+// ~1.4 us to turn off. Measure the LO/HO fall time on a scope before reducing
+// this.
+const uint16_t DEAD = 32;
 const uint16_t MIN_LIN = 20;      // low side on >= 5% per period, to recharge bootstrap
 const uint8_t LIN_ONLY_PCT = 50;  // mode 0 low-side duty
 const uint8_t TARGET_PCT = 75;    // mode 1 high-side duty
