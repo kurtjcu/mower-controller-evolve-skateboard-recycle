@@ -66,44 +66,62 @@ Same numbering convention as below (U/V/W edge at the bottom): 1 = top-left, 2 =
 
 ### J1D / J2D pin map (to fill in)
 
-**Pin numbering (as measured, used for J2D and J3D):** hold the board component side up
+**Pin numbering (as measured, used for J1D, J2D and J3D):** hold the board component side up
 with the **U/V/W edge at the bottom** and A/B/C at the top. That's
-[the top photo](../../photos/2026-12-20_top_overview.jpg) turned 90° anticlockwise, with the
-Nichicon caps on the left (inferred; confirm). Number each header's sockets row by row
-from the top: 1 = top-left, 2 = top-right, 3 = second-row left, … 8 = bottom-right.
+[the top photo](../../photos/2026-12-20_top_overview.jpg) turned 90° anticlockwise. Each 2×4
+header then lies as **2 rows of 4**. Number it **IC-style, round the header** (Kurt):
+
+```
+   1   2   3   4      top row, left → right
+   8   7   6   5      bottom row, right → left (pin 8 is under pin 1)
+```
+
+### Gate-driver orientation (from the top photo, Kurt's orientation)
+
+The driver chips aren't all the same way round. Locate pins by the **pin-1 dot**, never
+by position:
+
+| Driver | Pin-1 dot | Pins 1–4 (VCC, HIN, LIN, COM) |
+|---|---|---|
+| A | bottom-left (text upright) | bottom edge, left → right |
+| U, W (V unreadable, assumed the same) | **top-right** (text upside down) | **top edge, right → left** |
+
+On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J2D | 1 | **U HIN** (U driver pin 2) | U | continuity (Kurt) |
-| J2D | 2 | **V HIN** (V driver pin 2) | V | continuity (Kurt) |
+| J2D | 1 | U input: HIN or LIN, **unconfirmed (likely LIN)** | U | continuity (Kurt) |
+| J2D | 2 | V input: HIN or LIN, **unconfirmed (likely LIN)** | V | continuity (Kurt) |
 | J2D | 3 | **GND** | | continuity (Kurt) |
-| J2D | 4 | **W HIN** (W driver pin 2) | W | continuity (Kurt) |
-| J2D | 5 | **W LIN** (W driver pin 3) | W | continuity (Kurt) |
+| J2D | 4 | W input: HIN or LIN, **unconfirmed (likely LIN)** | W | continuity (Kurt) |
+| J2D | 5 | W input, the other one of the pair (likely HIN) | W | continuity (Kurt) |
 | J2D | 6 | **GND** | | continuity (Kurt) |
-| J2D | 7 | **V LIN** (V driver pin 3) | V | continuity (Kurt) |
-| J2D | 8 | **U LIN** (U driver pin 3) | U | continuity (Kurt) |
+| J2D | 7 | V input, the other one of the pair (likely HIN) | V | continuity (Kurt) |
+| J2D | 8 | U input, the other one of the pair (likely HIN) | U | continuity (Kurt) |
 
-**J2D is complete. It serves the U/V/W motor.** The pairs are mirror-symmetric:
+**J2D serves the U/V/W motor.** Each phase is a pin and the pin opposite it:
 
 ```
-          (U/V/W edge at the bottom; numbering row by row from the top)
-   pin 1  U HIN   |  pin 2  V HIN
-   pin 3  GND     |  pin 4  W HIN
-   pin 5  W LIN   |  pin 6  GND
-   pin 7  V LIN   |  pin 8  U LIN
+   1 U   2 V   3 GND   4 W      ← top row
+   8 U   7 V   6 GND   5 W      ← bottom row
 ```
 
-HINs are on 1, 2, 4. LINs are on 8, 7, 5 (each mirrors its HIN, i.e. pin 9 − n). GND is on 3 and 6.
-(An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.) J1D (A/B/C) is expected to
-follow the same pattern. **Verify it; don't assume.**
-| J1D | 1 | | | |
+> ⚠ **HIN/LIN assignment on J2D is UNCONFIRMED.** It was measured by taking the
+> U/V/W drivers' "top-left middle" pin as pin 2. The photo shows those chips are
+> rotated 180° (pin-1 dot top-right), so that pin is likely **pin 3 (LIN)**.
+> If so, the top row (1, 2, 4) = **LIN** and the bottom row (8, 7, 5) = **HIN**: the
+> opposite of the table above. **Check:** the U driver's top-left corner pin
+> should beep to GND (pin 4 = COM). Then fix the table.
+
+(An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
+| J1D | 1 | **A HIN** (A driver pin 2, located by the pin-1 dot in the photo) | A | continuity (Kurt) + photo |
 | J1D | 2 | | | |
 | J1D | 3 | **GND** | | continuity (Kurt) |
 | J1D | 4 | | | |
 | J1D | 5 | | | |
 | J1D | 6 | **GND** | | continuity (Kurt) |
 | J1D | 7 | | | |
-| J1D | 8 | | | |
+| J1D | 8 | **A LIN** (A driver pin 3) | A | continuity (Kurt) + photo |
 
 ## Gate-driver pin map (IR2101S, likely)
 
