@@ -108,8 +108,18 @@ static void timerInit(bool hinEnabled, uint16_t ocrA, uint16_t ocrB) {
 static unsigned long rampT0 = 0;
 #endif
 
+// Onboard LED (D13) mirrors the drive duty. D13 has no hardware PWM, so this is
+// software PWM from loop() at ~500 Hz. That is plenty for an indicator, and
+// independent of the Timer1 gate signals.
+static void ledShow(uint16_t counts) {
+  const uint16_t PERIOD_US = 2000;
+  const uint16_t phase = micros() % PERIOD_US;
+  digitalWrite(LED_BUILTIN, phase < (uint32_t)PERIOD_US * counts / TOP ? HIGH : LOW);
+}
+
 void setup() {
   outputsOff();
+  pinMode(LED_BUILTIN, OUTPUT);
   Serial.begin(115200);
 
 #if TEST_MODE == 0
@@ -136,5 +146,8 @@ void loop() {
   const uint16_t target = pctToCounts(DRIVE_PCT);
   const unsigned long t = millis() - rampT0;
   setHinCounts(t >= RAMP_MS ? target : (uint32_t)target * t / RAMP_MS);
+  ledShow(hinCounts);
+#else
+  ledShow(pctToCounts(LIN_ONLY_PCT));
 #endif
 }
