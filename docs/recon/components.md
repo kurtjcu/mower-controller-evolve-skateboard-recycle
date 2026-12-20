@@ -9,8 +9,9 @@ checked), `likely` (marking lookup only), `guess`.
 | Ref | Qty | Marking (verbatim) | Package | Identified as | Function | Datasheet | Confidence | Photo / notebook |
 |---|---|---|---|---|---|---|---|---|
 | U1x (x = U,V,W,A,B,C) | 6 | `IR2101S` / `634P` / IR logo / `H 7N7A` | SOIC-8 | **IR2101S** | High/low-side gate driver, one per half-bridge. HIN + LIN, no internal dead-time | [IR2101S](https://www.infineon.com/api/redirect/ispn/IR2101S) | confirmed (marking, [detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)) |
-| R3x, R7x | 12 | `1000` | 0805/1206 | 100 Ω | Gate resistors? | | likely |
-| R4x–R10x (others) | many | `473` | 0805 | 47 kΩ | Bias / gate pull-down? | | likely |
+| R3x, R5x, R7x, R9x | 24 (4 per phase) | `1000` (R5C is blurred) | 1206 | 100 Ω | Gate resistors, one per MOSFET? **No turn-off diode across them**, so the gate discharges through 100 Ω only. That sets the dead-time margin (see [mcu-selection](../mcu-selection.md)) | | likely (phase C photo, 2026-12-20) | [B-C corner](../../photos/2026-12-20_top_phase-B-C-corner.jpg) |
+| R4x, R6x, R8x, R10x | 24 (4 per phase) | `473` | 0805 | 47 kΩ | Gate-source pull-downs, one per MOSFET? | | likely | [B-C corner](../../photos/2026-12-20_top_phase-B-C-corner.jpg) |
+| (MOSFETs, underside) | 24? | not visible | ? | ? | 4 gate resistors per phase suggests **2 MOSFETs in parallel per switch** (4 per half-bridge) **(unconfirmed)** | | inferred from layout | — |
 | R11x | 6 | `1003` | 1206 | 100 kΩ | Beside the phase pad and D2x. Top of the phase-feedback divider? | | guess | [top](../../photos/2026-12-20_top_overview.jpg), [nb](../../lab-notebook/2026-12-20-top-side-photo-survey.md) |
 | D1x | 6 | `RS1M` | SMA | RS1M 1 A 1000 V fast-recovery diode | Bootstrap diode for the driver | TBD | likely | top, nb |
 | D2x | 6 | `YV` + small logo | SMA | ? | Next to each phase pad (TVS/clamp?) | | guess | detail photos |
