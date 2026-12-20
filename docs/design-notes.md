@@ -169,9 +169,9 @@ MVP feature set:
 - PWM 20 kHz. The bench firmware uses **80 %** (40.3 V on a full 12S). The 75 % above
   is the conservative alternative
 - **soft-start ramp**, 0 → setpoint over 10 s (bench setting)
-- **enable switch with no auto-start** (Nano D2 to GND): the switch must be seen
-  open after boot before closing it starts the motor. Opening it, or an MCU reset,
-  leaves all inputs low, so the bridge is off
+- **no enable input (Kurt):** the motor starts (soft ramp) as soon as the
+  controller is powered. On/off is the power switch / e-stop. An MCU reset leaves
+  all inputs low, so the bridge is off
 - hardware: **fuse + e-stop/contactor** in battery positive, and a **plug-in LiPo cell
   alarm** on the balance lead (instead of a firmware LVC)
 
@@ -272,7 +272,7 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
-| 2026-12-20 | **MVP wiring back to option B** (high-side drive: motor + to phases, motor − to battery −). **No auto-start:** an enable switch must be seen open after boot. No watchdog, because the old Nano bootloader gets stuck in a reset loop after a watchdog reset | No current sensing in the MVP, so the low-side shunt gives no reason to flip the motor. With option B the motor leads are at battery − when off | Kurt |
+| 2026-12-20 | **MVP wiring back to option B** (high-side drive: motor + to phases, motor − to battery −). **No enable input** (Kurt): the motor soft-starts at power-up, and on/off is done by switching the power. No watchdog, because the old Nano bootloader gets stuck in a reset loop after a watchdog reset | No current sensing in the MVP, so the low-side shunt gives no reason to flip the motor. With option B the motor leads are at battery − when off | Kurt |
 | 2026-12-20 | ~~**MVP wiring = option B-low**~~ (reverted, see above) (low-side drive): motor + to battery +, motor − to the 6 paralleled phases. The controller switches the motor on by pulling low (LIN = drive, 75 %). Arduino Nano drives the headers | The shunts are low-side (Kurt), so only low-side drive puts the motor current through them as a positive signal. Bootstrap recharges on every drive pulse | Kurt |
 | 2026-12-20 | **MVP = fixed 75 % duty**, soft start, on/off. No voltage compensation. LVC by a plug-in cell alarm | Keep the first build simple. 75 % never exceeds 37.8 V on a full 12S pack | Kurt |
 | 2026-12-20 | (Later) Run the Ryobi 36 V motor from a 12S LiPo with voltage-compensated duty (≤ 42 V effective), LVC at 42 V bus | The motor is proven on 10S. 12S is the pack on hand. Kurt doesn't want to over-volt the motor | Kurt |

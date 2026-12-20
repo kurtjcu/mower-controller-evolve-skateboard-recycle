@@ -9,7 +9,6 @@
 //
 // Pin 9  (OC1A) -> HIN inputs (high side, drive)
 // Pin 10 (OC1B) -> LIN inputs (low side)
-// Pin 2         -> enable switch to GND (closed = run). Mode 1 only.
 // GND           -> J3D pin 5-8. NOT J1D/J2D pin 3/6, which may be shunt sense.
 //
 // Timer1 runs in phase- and frequency-correct PWM with TOP = ICR1.
@@ -30,9 +29,8 @@
 //    Shoot-through is impossible. Bench test only: no motor, and no enable switch.
 // 1: complementary. HIN (drive) soft-starts from 0 to DRIVE_PCT over RAMP_MS.
 //    LIN fills the rest of the period, minus the dead time on each side.
-//    Gated by the enable switch, with no auto-start: the switch must be seen
-//    OPEN after boot before closing it will start the motor. Opening it stops
-//    the motor at once (all gates low).
+//    Starts at power-up: there is no enable input. On/off is done by switching
+//    the power.
 #ifndef TEST_MODE
 #define TEST_MODE 0
 #endif
@@ -49,11 +47,9 @@ const uint16_t MIN_LIN = 20;      // low side on >= 5% per period, to recharge b
 const uint8_t LIN_ONLY_PCT = 50;  // mode 0 low-side duty
 const uint8_t DRIVE_PCT = 80;     // mode 1 drive (HIN) duty. 80% of a full 12S = 40.3 V
 const uint16_t RAMP_MS = 10000;   // mode 1 soft-start time
-const uint16_t DEBOUNCE_MS = 20;
 
 const uint8_t PIN_HIN = 9;
 const uint8_t PIN_LIN = 10;
-const uint8_t PIN_EN = 2;
 
 static uint16_t hinCounts = 0;  // current OCR1A
 
@@ -109,8 +105,6 @@ static void timerInit(bool hinEnabled, uint16_t ocrA, uint16_t ocrB) {
 }
 
 #if TEST_MODE == 1
-static bool running = false;
-static bool armed = false;      // set once the switch has been seen open after boot
 static unsigned long rampT0 = 0;
 #endif
 
@@ -124,8 +118,12 @@ void setup() {
   Serial.print(F("MODE 0: LIN only, duty % = "));
   Serial.println(LIN_ONLY_PCT);
 #elif TEST_MODE == 1
-  pinMode(PIN_EN, INPUT_PULLUP);
-  Serial.println(F("MODE 1: high-side drive. Open the enable switch, then close it to start."));
+  // HIN off, LIN on for almost the whole period. This charges the bootstrap
+  // caps before the high side ever switches. With the motor stopped it does
+  // nothing else: both motor leads are at battery -.
+  timerInit(true, 0, DEAD);
+  rampT0 = millis();
+  Serial.println(F("MODE 1: high-side drive, soft start"));
 #else
 #error "TEST_MODE must be 0 or 1"
 #endif
@@ -135,41 +133,8 @@ void setup() {
 
 void loop() {
 #if TEST_MODE == 1
-  // Debounce. The state is unknown until the pin has been stable for DEBOUNCE_MS,
-  // so a switch that is already closed at power-up never counts as "seen open".
-  static int8_t stable = -1;  // -1 unknown, 0 closed (run), 1 open (stop)
-  static uint8_t last = digitalRead(PIN_EN);
-  static unsigned long tChange = millis();
-  const unsigned long now = millis();
-  const uint8_t r = digitalRead(PIN_EN);
-  if (r != last) {
-    last = r;
-    tChange = now;
-  } else if (now - tChange >= DEBOUNCE_MS) {
-    stable = (r == HIGH) ? 1 : 0;
-  }
-
-  if (stable == 1) {  // switch open: stop and arm
-    if (running) {
-      outputsOff();
-      running = false;
-      Serial.println(F("STOP"));
-    }
-    armed = true;
-  } else if (stable == 0 && armed && !running) {  // closed after being open: start
-    // HIN off, LIN on for almost the whole period. This charges the bootstrap
-    // caps before the high side ever switches. With the motor stopped it does
-    // nothing else: both motor leads are at battery -.
-    timerInit(true, 0, DEAD);
-    rampT0 = now;
-    running = true;
-    Serial.println(F("START"));
-  }
-
-  if (running) {
-    const uint16_t target = pctToCounts(DRIVE_PCT);
-    const unsigned long t = now - rampT0;
-    setHinCounts(t >= RAMP_MS ? target : (uint32_t)target * t / RAMP_MS);
-  }
+  const uint16_t target = pctToCounts(DRIVE_PCT);
+  const unsigned long t = millis() - rampT0;
+  setHinCounts(t >= RAMP_MS ? target : (uint32_t)target * t / RAMP_MS);
 #endif
 }

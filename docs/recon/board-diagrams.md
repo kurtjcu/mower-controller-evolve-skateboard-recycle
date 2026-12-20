@@ -215,7 +215,6 @@ block-beta
 
 ```mermaid
 flowchart LR
-  SW["Enable switch<br/>D2 → GND<br/>(no auto-start)"] --> MCU
   MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
   MCU -->|D10: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
   GND["GND<br/>J3D 5–8"] --- MCU
@@ -239,5 +238,5 @@ flowchart LR
 
 Fixed **HIN (drive)** duty: 80 % on the bench firmware, with a 10 s soft-start ramp. LIN fills the
 off-time, minus a 2 µs dead time on each side. **Never drive the HIN and LIN groups high at the
-same time.** When off, both motor leads sit at battery −.
+same time.** It starts at power-up (no enable input). When off, both motor leads sit at battery −.
 See [design-notes.md](../design-notes.md) for the rules.

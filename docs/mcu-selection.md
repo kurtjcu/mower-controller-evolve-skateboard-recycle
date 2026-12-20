@@ -30,7 +30,7 @@ large catalogue of boards on hand, so the job is choosing, not sourcing.
 ## Decision (2026-12-20): Arduino Nano for the MVP
 
 The MVP is single-ended with **high-side drive** (option B: motor + to the phases,
-motor − to battery −, HIN = drive). It has an enable switch on D2 with no auto-start.
+motor − to battery −, HIN = drive). There is no enable input: it soft-starts at power-up.
 All 6 half-bridges run in parallel at a fixed duty (80% on the bench firmware)
 (see [design-notes](design-notes.md)). That needs one complementary pair, and
 the Nano covers it.
