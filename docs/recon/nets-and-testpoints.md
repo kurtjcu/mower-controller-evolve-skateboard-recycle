@@ -1,5 +1,7 @@
 # Nets and test points
 
+> Diagrams of the layout, signal flow and header pinouts: [board-diagrams.md](board-diagrams.md).
+
 Traced connections, written as we go. Measure **unpowered** (continuity/diode
 mode) unless the row says otherwise.
 

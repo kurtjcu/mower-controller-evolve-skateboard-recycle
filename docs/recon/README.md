@@ -8,6 +8,7 @@ Detailed records:
 
 - [components.md](components.md) — every identified part
 - [nets-and-testpoints.md](nets-and-testpoints.md) — traced connections and test points
+- [board-diagrams.md](board-diagrams.md) — Mermaid diagrams: layout, signal flow, header pinouts, MVP wiring
 
 The ESC is a **two-board stack** by the same designer ("A.M."):
 
