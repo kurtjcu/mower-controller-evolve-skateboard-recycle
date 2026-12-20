@@ -98,10 +98,10 @@ HINs are on 1, 2, 4. LINs are on 8, 7, 5 (each mirrors its HIN, i.e. pin 9 − n
 follow the same pattern. **Verify it; don't assume.**
 | J1D | 1 | | | |
 | J1D | 2 | | | |
-| J1D | 3 | | | |
+| J1D | 3 | **GND** | | continuity (Kurt) |
 | J1D | 4 | | | |
 | J1D | 5 | | | |
-| J1D | 6 | | | |
+| J1D | 6 | **GND** | | continuity (Kurt) |
 | J1D | 7 | | | |
 | J1D | 8 | | | |
 
