@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run PlatformIO for firmware/nano-mvp inside the `dev` distrobox, via uvx
+# (no global install). Usage: bash scripts/pio run [-t upload]
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+if [ ! -e /run/.containerenv ]; then
+  exec distrobox enter dev -- bash "$here/scripts/pio" "$@"
+fi
+export PLATFORMIO_SETTING_ENABLE_TELEMETRY=No
+exec uvx platformio "$@" --project-dir "$here/firmware/nano-mvp"

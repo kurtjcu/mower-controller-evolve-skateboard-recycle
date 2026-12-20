@@ -25,7 +25,33 @@ large catalogue of boards on hand, so the job is choosing, not sourcing.
 | **Teensy 3.x** (K20/K64/K66) | 3.3 V (3.2 is 5 V tolerant) | **Yes**: FlexTimer (FTM) combine/complementary mode with dead-time | **Yes**: FTM fault inputs | 16-bit (≈12–13 usable) | A classic motor-control timer, but Teensyduino doesn't expose dead-time or fault, so it needs register-level code | Good alternative |
 | **Teensy 4.1** (i.MX RT1062) | 3.3 V, **not 5 V tolerant** | **Yes**: FlexPWM with dead-time | **Yes**: FlexPWM fault inputs (via XBAR) | 12-bit | Big overkill. The register-level setup is more involved than Teensy 3 | Works, overkill |
 | ESP8266 | 3.3 V | **No**: software PWM only | No | 1 channel | Can't safely drive a bridge | Reject |
-| Arduino Uno / Nano (ATmega328P) | 5 V | Partial: Timer1 inverted pair with offset compare emulates dead-time. Only 1 good 16-bit timer | No hardware break | 10-bit | Possible for one pair but fragile, with no hardware trip | Reject |
+| **Arduino Nano** (ATmega328P) | **5 V, so no buffer needed** | Timer1 in phase-correct mode, one output inverted, with the compare values offset. The timer hardware generates the dead time on every edge. Only 1 good 16-bit timer, so only 1 pair | No hardware break | 10-bit | The MVP (option B) needs only **one** pair (all 6 HIN on pin 9, all 6 LIN on pin 10), at fixed duty | **Chosen for the MVP** (was "Reject" before the MVP was reduced to one pair) |
+
+## Decision (2026-12-20): Arduino Nano for the MVP
+
+The MVP is single-ended, with all 6 half-bridges in parallel at a fixed 75% duty
+(see [design-notes](design-notes.md)). That needs one complementary pair, and
+the Nano covers it.
+
+| Nano pin | Goes to | Notes |
+|---|---|---|
+| D9 (OC1A) | all HIN: J1D-1, 2, 4 and J2D-8, 7, 5 | Timer1, non-inverting |
+| D10 (OC1B) | all LIN: J1D-8, 7, 5 and J2D-1, 2, 4 | Timer1, inverting |
+| GND | **J3D-5…8** | **Not** J1D/J2D-3/6. One of those may be shunt sense |
+| VIN | J3D-3 or 4 (12 V) | The Nano's regulator takes 7–12 V |
+
+- **PWM:** 20 kHz (TOP = 400 at 16 MHz), with 1 µs dead time (16 counts).
+- **Low-side minimum:** the low side stays on for at least 5% of each period, to
+  keep the bootstrap caps charged.
+- **Firmware:** [firmware/nano-mvp](../firmware/nano-mvp/). Build with
+  `bash scripts/pio run`, upload with `bash scripts/pio run -t upload`.
+  PlatformIO runs through `uvx` in the `dev` distrobox.
+- **USB ground:** a USB-connected laptop shares ground with the power stage. Use
+  it on the bench supply only. Disconnect it, or run the laptop on battery, once
+  a motor is connected.
+
+If we later add current limiting, voltage compensation or a hardware trip,
+move up to the ESP32 or Teensy 3.x (see the table above).
 
 ## Safety notes common to all candidates
 
