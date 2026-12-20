@@ -19,7 +19,7 @@ Source: [gate socket notebook](../../lab-notebook/2026-12-20-gate-socket-ground-
 
 | Socket | Pins | Carries | Status |
 |---|---|---|---|
-| J1D 2×4 | 6 + 2 | **Gate drive, A/B/C motor**: HIN + LIN ×3, GND (or sense) on 3/6 | **mapped** (below) |
+| J1D 2×4 | 6 + 2 | **Gate drive, A/B/C motor**: HIN + LIN ×3, pin 3 = shunt sense, pin 6 = GND (J2D is the other way round) | **mapped** (below) |
 | J2D 2×4 | 6 + 2 | **Gate drive, U/V/W motor**: same, but mirrored | **mapped** (below) |
 | J3D 2×4 | 8 | **1 = VBUS (raw battery), 2 = NC?, 3 + 4 = +12 V (two thick traces), 5–8 = GND** | measured live at 20 V (Kurt, 2026-12-20) |
 | 2×3 bottom left | 3 + 3 | Edge row = GND. Inner row = 3 signals: phase-voltage sense? | GND row measured. Signals TBD |
@@ -94,22 +94,31 @@ On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 |---|---|---|---|---|
 | J2D | 1 | **U LIN** (U driver pin 3) | U | continuity + orientation check (Kurt) |
 | J2D | 2 | **V LIN** (V driver pin 3) | V | continuity + orientation check (Kurt) |
-| J2D | 3 | **GND** | | continuity (Kurt) |
+| J2D | 3 | **GND** | | continuity + trace under the removed header housing (Kurt, 2026-12-20) |
 | J2D | 4 | **W LIN** (W driver pin 3) | W | continuity + orientation check (Kurt) |
 | J2D | 5 | **W HIN** (W driver pin 2) | W | continuity + orientation check (Kurt) |
-| J2D | 6 | **GND** | | continuity (Kurt) |
+| J2D | 6 | **SHUNT sense, U/V/W bridge** | | trace under the removed header housing (Kurt, 2026-12-20). Beeps to GND because it's across a ~mΩ shunt |
 | J2D | 7 | **V HIN** (V driver pin 2) | V | continuity + orientation check (Kurt) |
 | J2D | 8 | **U HIN** (U driver pin 2) | U | continuity + orientation check (Kurt) |
 
 **J2D serves the U/V/W motor.** Each phase is a pin and the pin opposite it:
 
 ```
-   1 U LIN   2 V LIN   3 GND   4 W LIN      ← top row
-   8 U HIN   7 V HIN   6 GND   5 W HIN      ← bottom row
+   1 U LIN   2 V LIN   3 GND     4 W LIN      ← top row
+   8 U HIN   7 V HIN   6 SHUNT   5 W HIN      ← bottom row
 ```
 
-> **Hypothesis (Kurt): one of the "GND" pins (3 or 6) on each of J1D/J2D is actually the
-> shunt current-sense line.** A sense tap on the bridge side of a ~mΩ wire shunt beeps
+> **Resolved (Kurt, 2026-12-20, by tracing with the header housings removed):**
+> **J1D pin 3 = shunt sense, pin 6 = GND. J2D pin 6 = shunt sense, pin 3 = GND.**
+> The headers are mirrored here too. The values below are from before that, and the
+> 2 A test is still useful to measure R_shunt.
+>
+> ⚠ **Never connect a shunt-sense pin to GND or to MCU ground.** It sits on the bridge
+> side of the shunt. Tying it to ground puts the header pin and its thin trace in
+> parallel with the shunt, so they carry part of the motor current and can burn.
+>
+> **Hypothesis (Kurt, now confirmed above): one of the "GND" pins (3 or 6) on each of
+> J1D/J2D is actually the shunt current-sense line.** A sense tap on the bridge side of a ~mΩ wire shunt beeps
 > to GND on a continuity tester, so it would look like GND. This fits the controller's LM358
 > next to `J1DM`, and one shunt loop per motor.
 > **Test:** board unpowered. Bench supply in CC at ~2 A (≤ 3 V limit) across one shunt
@@ -149,10 +158,10 @@ rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GN
 |---|---|---|---|---|
 | J1D | 1 | **A HIN** (A driver pin 2) | A | continuity + orientation check (Kurt: A's bottom-right corner = pin 4 beeps to GND) |
 | J1D | 2 | **B HIN** | B | continuity (Kurt: "same pattern as A") |
-| J1D | 3 | **GND** (or shunt sense, see hypothesis) | | continuity (Kurt) |
+| J1D | 3 | **SHUNT sense, A/B/C bridge** | | trace under the removed header housing (Kurt, 2026-12-20) |
 | J1D | 4 | **C HIN** | C | continuity (Kurt: same pattern) |
 | J1D | 5 | **C LIN** | C | continuity (Kurt: same pattern) |
-| J1D | 6 | **GND** (or shunt sense) | | continuity (Kurt) |
+| J1D | 6 | **GND** | | continuity + trace under the removed header housing (Kurt, 2026-12-20) |
 | J1D | 7 | **B LIN** | B | continuity (Kurt: same pattern) |
 | J1D | 8 | **A LIN** (A driver pin 3) | A | continuity + orientation check (Kurt) |
 
@@ -160,9 +169,8 @@ rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GN
 
 ```
 J1D (A/B/C)                               J2D (U/V/W)
- 1 A HIN  2 B HIN  3 GND*  4 C HIN         1 U LIN  2 V LIN  3 GND*  4 W LIN
- 8 A LIN  7 B LIN  6 GND*  5 C LIN         8 U HIN  7 V HIN  6 GND*  5 W HIN
-                        * one of pins 3/6 may be shunt sense (unconfirmed)
+ 1 A HIN  2 B HIN  3 SHUNT  4 C HIN        1 U LIN  2 V LIN  3 GND    4 W LIN
+ 8 A LIN  7 B LIN  6 GND    5 C LIN        8 U HIN  7 V HIN  6 SHUNT  5 W HIN
 ```
 
 **The two headers are mirror images:** on J1D the top row is HIN, and on J2D the top row is LIN.
@@ -171,7 +179,9 @@ Wire from these tables, not from a pattern.
 **MVP grouping (option B, all 6 half-bridges in parallel):**
 - **HIN group:** J1D 1, 2, 4 + J2D 8, 7, 5, driven by one PWM signal
 - **LIN group:** J1D 8, 7, 5 + J2D 1, 2, 4, driven by the complementary signal with dead-time
-- **Ground for the MCU/buffer:** battery − or J3D 5–8, until the pin 3/6 shunt test is done
+- **Ground for the MCU:** J3D 5–8. **J1D-6 and J2D-3 are true GND.** Use them as a
+  ground wire run alongside the signal wires to each header. Never use J1D-3 or J2D-6
+  (shunt sense)
 
 ## Gate-driver pin map (IR2101S, confirmed)
 

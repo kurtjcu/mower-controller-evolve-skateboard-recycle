@@ -39,7 +39,7 @@ the Nano covers it.
 |---|---|---|
 | D9 (OC1A) | all HIN: J1D-1, 2, 4 and J2D-8, 7, 5 | Timer1, non-inverting |
 | D10 (OC1B) | all LIN: J1D-8, 7, 5 and J2D-1, 2, 4 | Timer1, inverting |
-| GND | **J3D-5…8** | **Not** J1D/J2D-3/6. One of those may be shunt sense |
+| GND | **J3D-5…8**. Also J1D-6 / J2D-3 as a ground run alongside the signal wires | **Never J1D-3 or J2D-6: those are the shunt sense** |
 | VIN | J3D-3 or 4 (12 V) | See the note on 12 V into VIN below |
 
 **12 V into VIN.** This is fine for the bench, but use a dedicated 5 V supply for the mower.

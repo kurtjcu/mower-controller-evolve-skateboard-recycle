@@ -9,7 +9,7 @@
 //
 // Pin 9  (OC1A) -> HIN inputs (high side, drive)
 // Pin 10 (OC1B) -> LIN inputs (low side)
-// GND           -> J3D pin 5-8. NOT J1D/J2D pin 3/6, which may be shunt sense.
+// GND           -> J3D pin 5-8 (or J1D-6 / J2D-3). NEVER J1D-3 or J2D-6: shunt sense.
 //
 // Timer1 runs in phase- and frequency-correct PWM with TOP = ICR1.
 //   HIN: non-inverting -> high while TCNT1 < OCR1A

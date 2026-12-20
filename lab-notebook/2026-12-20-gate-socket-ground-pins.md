@@ -69,8 +69,15 @@ A brushed-motor controller doesn't need it.
 
 ## Follow-ups
 
-- [ ] Map J1D and J2D: which pin goes to which driver's pin 2 (HIN) and pin 3 (LIN), and what the remaining 2 pins of each 2×4 are (GND? 12 V?).
-- [ ] Which motor (U/V/W or A/B/C) is on J1D and which is on J2D.
+- [x] Map J1D and J2D: which pin goes to which driver's pin 2 (HIN) and pin 3 (LIN), and what the remaining 2 pins of each 2×4 are (GND? 12 V?).
+  - Done 2026-12-20. See [nets-and-testpoints.md](../docs/recon/nets-and-testpoints.md).
+  - **Update, later 2026-12-20:** Kurt removed the plastic housings from J1D and J2D
+    and traced the remaining 2 pins:
+    - **J1D: pin 3 = shunt sense, pin 6 = GND**
+    - **J2D: pin 6 = shunt sense, pin 3 = GND** (mirrored, like the HIN/LIN rows)
+  - The sense pins beep to GND only because they sit across a ~mΩ shunt.
+  - Not yet measured: the shunt value, using the 2 A test.
+- [x] Which motor (U/V/W or A/B/C) is on J1D and which is on J2D. (J1D = A/B/C, J2D = U/V/W)
 - [ ] Confirm that the 2×3 inner-row pins go to the phase nodes (through resistors?), not to the driver inputs.
 - [ ] Check whether the `103` networks between J1D and J2D pull the driver inputs to GND.
 - [ ] Macro photo of one driver at an angle to read the 4th character.

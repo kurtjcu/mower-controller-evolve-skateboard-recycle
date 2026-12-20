@@ -130,14 +130,16 @@ right → left along the bottom row (pin 8 sits under pin 1).
 ```mermaid
 block-beta
   columns 4
-  j1p1["1 · A HIN"] j1p2["2 · B HIN"] j1p3["3 · GND*"] j1p4["4 · C HIN"]
-  j1p8["8 · A LIN"] j1p7["7 · B LIN"] j1p6["6 · GND*"] j1p5["5 · C LIN"]
+  j1p1["1 · A HIN"] j1p2["2 · B HIN"] j1p3["3 · SHUNT"] j1p4["4 · C HIN"]
+  j1p8["8 · A LIN"] j1p7["7 · B LIN"] j1p6["6 · GND"] j1p5["5 · C LIN"]
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
   classDef gnd fill:#343a40,stroke:#000,color:#fff
+  classDef shunt fill:#fff3cd,stroke:#b8860b,color:#000
   class j1p1,j1p2,j1p4 hin
   class j1p8,j1p7,j1p5 lin
-  class j1p3,j1p6 gnd
+  class j1p6 gnd
+  class j1p3 shunt
 ```
 
 ### J2D: U/V/W motor gate drive (mirrored: top row is LIN)
@@ -145,18 +147,22 @@ block-beta
 ```mermaid
 block-beta
   columns 4
-  j2p1["1 · U LIN"] j2p2["2 · V LIN"] j2p3["3 · GND*"] j2p4["4 · W LIN"]
-  j2p8["8 · U HIN"] j2p7["7 · V HIN"] j2p6["6 · GND*"] j2p5["5 · W HIN"]
+  j2p1["1 · U LIN"] j2p2["2 · V LIN"] j2p3["3 · GND"] j2p4["4 · W LIN"]
+  j2p8["8 · U HIN"] j2p7["7 · V HIN"] j2p6["6 · SHUNT"] j2p5["5 · W HIN"]
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
   classDef gnd fill:#343a40,stroke:#000,color:#fff
+  classDef shunt fill:#fff3cd,stroke:#b8860b,color:#000
   class j2p8,j2p7,j2p5 hin
   class j2p1,j2p2,j2p4 lin
-  class j2p3,j2p6 gnd
+  class j2p3 gnd
+  class j2p6 shunt
 ```
 
-\* One of pins 3/6 on each header may be the **shunt current-sense** line rather than GND
-(unconfirmed). Until it's tested, take ground for the MCU from J3D 5–8 or battery −.
+**SHUNT** = low-side shunt current sense for that motor bridge (J1D-3, J2D-6). Traced by Kurt
+with the header housings removed (2026-12-20). It beeps to GND because it sits across a ~mΩ
+shunt. **Never connect it to GND or MCU ground:** the header trace would then carry part of
+the motor current. True GND is J1D-6 and J2D-3, or J3D 5–8.
 
 ### J3D: power
 
