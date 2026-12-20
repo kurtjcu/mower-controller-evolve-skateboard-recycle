@@ -123,7 +123,8 @@ On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 >   - It only carries the freewheel current through the low side. That current
 >     flows from GND up into the bridge, so the sense voltage is **negative**.
 >   - An ATmega ADC can't read it, and an input below −0.5 V is out of spec.
-> - **Chosen for the MVP (option B-low):** wire the motor from battery + to the
+> - **Option if current sensing is added later (option B-low; not the MVP, which stays
+>   option B with no current sense):** wire the motor from battery + to the
 >   paralleled phases (low-side drive).
 >   - The low side becomes the drive switch, so the shunt reads a **positive**
 >     motor current during LIN on-time. The high side carries the freewheel

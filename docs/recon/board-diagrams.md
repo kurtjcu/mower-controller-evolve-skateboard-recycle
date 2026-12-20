@@ -114,7 +114,7 @@ flowchart LR
   DV --> HV
   DW --> HW
   BUS --> BR
-  BR --> OUT(["Phase pads<br/>MVP: all 6 tied → motor −<br/>motor + → battery +"])
+  BR --> OUT(["Phase pads<br/>MVP: all 6 tied → motor +<br/>motor − → battery −"])
   BR --> SH["Wire shunts<br/>→ GND"]
 ```
 
@@ -211,20 +211,21 @@ block-beta
 
 ---
 
-## 5. MVP wiring (option B-low: low-side drive, all 6 half-bridges in parallel)
+## 5. MVP wiring (option B: high-side drive, all 6 half-bridges in parallel)
 
 ```mermaid
 flowchart LR
-  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>freewheel, complement| HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
-  MCU -->|D10: LIN<br/>DRIVE 75 %| LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
+  SW["Enable switch<br/>D2 → GND<br/>(no auto-start)"] --> MCU
+  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
+  MCU -->|D10: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
   GND["GND<br/>J3D 5–8"] --- MCU
   V12["+12 V<br/>J3D 3, 4"] -->|VIN bench / 5 V buck later| MCU
   HIN --> BRIDGE["6 half-bridges"]
   LIN --> BRIDGE
-  POS["battery +<br/>via fuse + e-stop"] --> M(("Ryobi 36 V<br/>motor"))
-  M -->|motor −, heavy wire| PH["U V W A B C<br/>tied together"]
-  PH --> BRIDGE
-  BRIDGE -->|low sides| SH["shunts → battery −"]
+  POS["battery +<br/>via fuse + e-stop"] --> BRIDGE
+  BRIDGE --> PH["U V W A B C<br/>tied together"]
+  PH -->|motor +| M(("Ryobi 36 V<br/>motor"))
+  M -->|motor −, heavy wire| NEG["battery −"]
 
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
@@ -236,7 +237,7 @@ flowchart LR
   class POS vbus
 ```
 
-Fixed 75 % **LIN (drive)** duty, with a soft-start ramp. HIN fills the off-time, minus a 2 µs
-dead time on each side. **Never drive the HIN and LIN groups high at the same time.**
-Motor + sits at battery + whenever the pack is connected.
+Fixed **HIN (drive)** duty: 80 % on the bench firmware, with a 10 s soft-start ramp. LIN fills the
+off-time, minus a 2 µs dead time on each side. **Never drive the HIN and LIN groups high at the
+same time.** When off, both motor leads sit at battery −.
 See [design-notes.md](../design-notes.md) for the rules.
