@@ -74,12 +74,12 @@ Number each header's sockets row by row from the top: 1 = top-left, 2 = top-righ
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
 | J2D | 1 | | | |
-| J2D | 2 | | | |
+| J2D | 2 | a gate driver (which/pin TBD) | | continuity (Kurt) |
 | J2D | 3 | | | |
-| J2D | 4 | | | |
+| J2D | 4 | **GND** | | continuity (Kurt) |
 | J2D | 5 | | | |
-| J2D | 6 | | | |
-| J2D | 7 | | | |
+| J2D | 6 | **GND** | | continuity (Kurt) |
+| J2D | 7 | a gate driver (which/pin TBD) | | continuity (Kurt) |
 | J2D | 8 | | | |
 | J1D | 1 | | | |
 | J1D | 2 | | | |
