@@ -59,7 +59,13 @@ Switch off immediately if:
 
 ## Procedure and observations
 
-_(Fill in during the session.)_
+### Step 1: 20 V bench supply, current-limited
+
+1. Powered at **20 V**. Supply current at rest: **5 mA** (0.1 W).
+   - Consistent with the LM2596's own quiescent current (~5 mA typ) + 6 × IR2101
+     I_QCC (150 µA typ each, PD60043). No shorts, no MOSFET conducting.
+   - The plan's "tens of mA" was an overestimate.
+   - The bootstrap supplies (VB) aren't charged yet, because LO has never been on. That's expected.
 
 ## Result
 
