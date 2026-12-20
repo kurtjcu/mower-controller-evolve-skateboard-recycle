@@ -29,7 +29,8 @@ large catalogue of boards on hand, so the job is choosing, not sourcing.
 
 ## Decision (2026-12-20): Arduino Nano for the MVP
 
-The MVP is single-ended, with all 6 half-bridges in parallel at a fixed 75% duty
+The MVP is single-ended with **low-side drive** (option B-low: motor + to battery +,
+motor − to the phases, LIN = drive). All 6 half-bridges run in parallel at a fixed 75% duty
 (see [design-notes](design-notes.md)). That needs one complementary pair, and
 the Nano covers it.
 

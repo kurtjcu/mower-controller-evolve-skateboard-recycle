@@ -114,7 +114,7 @@ flowchart LR
   DV --> HV
   DW --> HW
   BUS --> BR
-  BR --> OUT(["Phase pads<br/>MVP: all 6 tied → motor +<br/>motor − → battery −"])
+  BR --> OUT(["Phase pads<br/>MVP: all 6 tied → motor −<br/>motor + → battery +"])
   BR --> SH["Wire shunts<br/>→ GND"]
 ```
 
@@ -211,29 +211,32 @@ block-beta
 
 ---
 
-## 5. MVP wiring (option B: all 6 half-bridges in parallel)
+## 5. MVP wiring (option B-low: low-side drive, all 6 half-bridges in parallel)
 
 ```mermaid
 flowchart LR
-  MCU["MCU<br/>(3.3 V)"] -->|PWM_H| BUFH["74AHCT125<br/>@ 5 V"]
-  MCU -->|PWM_L<br/>complement + dead-time| BUFL["74AHCT125<br/>@ 5 V"]
-  BUFH --> HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
-  BUFL --> LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
+  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>freewheel, complement| HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
+  MCU -->|D10: LIN<br/>DRIVE 75 %| LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
   GND["GND<br/>J3D 5–8"] --- MCU
-  V12["+12 V<br/>J3D 3, 4"] -->|regulator| MCU
+  V12["+12 V<br/>J3D 3, 4"] -->|VIN bench / 5 V buck later| MCU
   HIN --> BRIDGE["6 half-bridges"]
   LIN --> BRIDGE
-  BRIDGE --> PH["U V W A B C<br/>tied together"]
-  PH --> M(("Ryobi 36 V<br/>motor"))
-  M --> NEG["battery −<br/>(heavy wire)"]
+  POS["battery +<br/>via fuse + e-stop"] --> M(("Ryobi 36 V<br/>motor"))
+  M -->|motor −, heavy wire| PH["U V W A B C<br/>tied together"]
+  PH --> BRIDGE
+  BRIDGE -->|low sides| SH["shunts → battery −"]
 
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
   classDef pwr fill:#ffe0b2,stroke:#e65100,color:#000
+  classDef vbus fill:#e1bee7,stroke:#6a1b9a,color:#000
   class HIN hin
   class LIN lin
   class V12 pwr
+  class POS vbus
 ```
 
-Fixed 75 % duty, with a soft-start ramp. **Never drive the HIN and LIN groups high at the same time.**
+Fixed 75 % **LIN (drive)** duty, with a soft-start ramp. HIN fills the off-time, minus a 2 µs
+dead time on each side. **Never drive the HIN and LIN groups high at the same time.**
+Motor + sits at battery + whenever the pack is connected.
 See [design-notes.md](../design-notes.md) for the rules.
