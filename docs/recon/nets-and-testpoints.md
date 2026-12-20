@@ -54,7 +54,7 @@ be wrong.
 
 ### J3D pin map (measured)
 
-Same numbering convention as below: 1 = top-left, 2 = top-right, row by row.
+Same numbering convention as below (U/V/W edge at the bottom): 1 = top-left, 2 = top-right, row by row.
 
 | Pin | Net | Notes |
 |---|---|---|
@@ -66,26 +66,27 @@ Same numbering convention as below: 1 = top-left, 2 = top-right, row by row.
 
 ### J1D / J2D pin map (to fill in)
 
-**Pin numbering (ours):** orient the board as in
-[the top photo](../../photos/2026-12-20_top_overview.jpg), with the Nichicon caps at the top.
-Number each header's sockets row by row from the top: 1 = top-left, 2 = top-right,
-3 = second-row left, … 8 = bottom-right.
+**Pin numbering (as measured, used for J2D and J3D):** hold the board component side up
+with the **U/V/W edge at the bottom** and A/B/C at the top. That's
+[the top photo](../../photos/2026-12-20_top_overview.jpg) turned 90° anticlockwise, with the
+Nichicon caps on the left (inferred; confirm). Number each header's sockets row by row
+from the top: 1 = top-left, 2 = top-right, 3 = second-row left, … 8 = bottom-right.
 
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J2D | 1 | driver, phase 1 (HIN or LIN TBD) | "bottom motor" (letters TBD) | continuity (Kurt) |
-| J2D | 2 | driver, phase 2 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 1 | driver **U** (HIN or LIN TBD) | U | continuity (Kurt) |
+| J2D | 2 | driver **V** (HIN or LIN TBD) | V | continuity (Kurt) |
 | J2D | 3 | **GND** | | continuity (Kurt) |
-| J2D | 4 | driver, phase 3 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
-| J2D | 5 | driver, phase 3 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 4 | driver **W** (HIN or LIN TBD) | W | continuity (Kurt) |
+| J2D | 5 | driver **W** (HIN or LIN TBD) | W | continuity (Kurt) |
 | J2D | 6 | **GND** | | continuity (Kurt) |
-| J2D | 7 | driver, phase 2 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
-| J2D | 8 | driver, phase 1 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 7 | driver **V** (HIN or LIN TBD) | V | continuity (Kurt) |
+| J2D | 8 | driver **U** (HIN or LIN TBD) | U | continuity (Kurt) |
 
-J2D pairs are mirror-symmetric: 1+8, 2+7 and 4+5 are one phase each, and 3+6 are GND.
-(An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
-Still TBD: which motor's letters (U/V/W or A/B/C) are the "bottom motor", and which pin
-of each pair goes to driver pin 2 (HIN) and which to pin 3 (LIN).
+**J2D serves the U/V/W motor** (confirmed, so the earlier hypothesis holds). The pairs are
+mirror-symmetric: U = 1 + 8, V = 2 + 7, W = 4 + 5, GND = 3 + 6. (An earlier note had 4 + 6 as GND.
+Kurt corrected it to 3 + 6.) Still TBD: which pin of each pair goes to driver pin 2 (HIN) and
+which to pin 3 (LIN).
 | J1D | 1 | | | |
 | J1D | 2 | | | |
 | J1D | 3 | | | |
