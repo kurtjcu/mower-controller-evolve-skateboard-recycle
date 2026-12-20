@@ -74,19 +74,28 @@ from the top: 1 = top-left, 2 = top-right, 3 = second-row left, … 8 = bottom-r
 
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J2D | 1 | driver **U** (HIN or LIN TBD) | U | continuity (Kurt) |
-| J2D | 2 | driver **V** (HIN or LIN TBD) | V | continuity (Kurt) |
+| J2D | 1 | **U HIN** (U driver pin 2) | U | continuity (Kurt) |
+| J2D | 2 | **V HIN** (V driver pin 2) | V | continuity (Kurt) |
 | J2D | 3 | **GND** | | continuity (Kurt) |
-| J2D | 4 | driver **W** (HIN or LIN TBD) | W | continuity (Kurt) |
-| J2D | 5 | driver **W** (HIN or LIN TBD) | W | continuity (Kurt) |
+| J2D | 4 | **W HIN** (W driver pin 2) | W | continuity (Kurt) |
+| J2D | 5 | **W LIN** (W driver pin 3) | W | continuity (Kurt) |
 | J2D | 6 | **GND** | | continuity (Kurt) |
-| J2D | 7 | driver **V** (HIN or LIN TBD) | V | continuity (Kurt) |
-| J2D | 8 | driver **U** (HIN or LIN TBD) | U | continuity (Kurt) |
+| J2D | 7 | **V LIN** (V driver pin 3) | V | continuity (Kurt) |
+| J2D | 8 | **U LIN** (U driver pin 3) | U | continuity (Kurt) |
 
-**J2D serves the U/V/W motor** (confirmed, so the earlier hypothesis holds). The pairs are
-mirror-symmetric: U = 1 + 8, V = 2 + 7, W = 4 + 5, GND = 3 + 6. (An earlier note had 4 + 6 as GND.
-Kurt corrected it to 3 + 6.) Still TBD: which pin of each pair goes to driver pin 2 (HIN) and
-which to pin 3 (LIN).
+**J2D is complete. It serves the U/V/W motor.** The pairs are mirror-symmetric:
+
+```
+          (U/V/W edge at the bottom; numbering row by row from the top)
+   pin 1  U HIN   |  pin 2  V HIN
+   pin 3  GND     |  pin 4  W HIN
+   pin 5  W LIN   |  pin 6  GND
+   pin 7  V LIN   |  pin 8  U LIN
+```
+
+HINs are on 1, 2, 4. LINs are on 8, 7, 5 (each mirrors its HIN, i.e. pin 9 − n). GND is on 3 and 6.
+(An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.) J1D (A/B/C) is expected to
+follow the same pattern. **Verify it; don't assume.**
 | J1D | 1 | | | |
 | J1D | 2 | | | |
 | J1D | 3 | | | |
