@@ -38,7 +38,15 @@ the Nano covers it.
 | D9 (OC1A) | all HIN: J1D-1, 2, 4 and J2D-8, 7, 5 | Timer1, non-inverting |
 | D10 (OC1B) | all LIN: J1D-8, 7, 5 and J2D-1, 2, 4 | Timer1, inverting |
 | GND | **J3D-5…8** | **Not** J1D/J2D-3/6. One of those may be shunt sense |
-| VIN | J3D-3 or 4 (12 V) | The Nano's regulator takes 7–12 V |
+| VIN | J3D-3 or 4 (12 V) | See the note on 12 V into VIN below |
+
+**12 V into VIN.** This is fine for the bench, but use a dedicated 5 V supply for the mower.
+- The official Nano spec recommends 7–12 V on VIN, with absolute limits of 6–20 V.
+- Clones usually carry an AMS1117-5.0 regulator, rated 15 V maximum.
+- 12 V is at the top of the recommended range. At about 20 mA, the regulator dissipates about 0.15 W.
+- Forum reports of clones blowing at 12 V involve heavier loads or supply spikes.
+- For the mower, where the rail will carry motor noise, feed a separate 5 V buck module
+  (or a 7805) from the 12 V rail into the Nano's **5V** pin, and leave VIN unconnected.
 
 - **PWM:** 20 kHz (TOP = 400 at 16 MHz), with 1 µs dead time (16 counts).
 - **Low-side minimum:** the low side stays on for at least 5% of each period, to
