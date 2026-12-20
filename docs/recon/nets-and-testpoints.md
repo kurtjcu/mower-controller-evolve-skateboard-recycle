@@ -17,8 +17,8 @@ Source: [gate socket notebook](../../lab-notebook/2026-12-20-gate-socket-ground-
 
 | Socket | Pins | Carries | Status |
 |---|---|---|---|
-| J1D 2×4 | 6 + 2 | **Gate drive, one motor**: HIN + LIN for 3 phases, plus 2 pins TBD | traced (Kurt). Pin order TBD |
-| J2D 2×4 | 6 + 2 | **Gate drive, the other motor**: same | traced (Kurt). Pin order TBD |
+| J1D 2×4 | 6 + 2 | **Gate drive, A/B/C motor**: HIN + LIN ×3, GND (or sense) on 3/6 | **mapped** (below) |
+| J2D 2×4 | 6 + 2 | **Gate drive, U/V/W motor**: same, but mirrored | **mapped** (below) |
 | J3D 2×4 | 8 | **1 = VBUS (raw battery), 2 = NC?, 3 + 4 = +12 V (two thick traces), 5–8 = GND** | measured live at 20 V (Kurt, 2026-12-20) |
 | 2×3 bottom left | 3 + 3 | Edge row = GND. Inner row = 3 signals: phase-voltage sense? | GND row measured. Signals TBD |
 | 2×3 bottom right | 3 + 3 | Same | as above |
@@ -120,16 +120,38 @@ rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GN
 (= pin 4, COM). So that middle pin is pin 3 (LIN), and the table above is corrected.
 
 (An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
+
+### J1D (A/B/C motor): complete
+
+| Socket | Pin | Net (driver + pin) | Phase | Measured how |
+|---|---|---|---|---|
 | J1D | 1 | **A HIN** (A driver pin 2) | A | continuity + orientation check (Kurt: A's bottom-right corner = pin 4 beeps to GND) |
-| J1D | 2 | | | |
-| J1D | 3 | **GND** | | continuity (Kurt) |
-| J1D | 4 | | | |
-| J1D | 5 | | | |
-| J1D | 6 | **GND** | | continuity (Kurt) |
-| J1D | 7 | | | |
+| J1D | 2 | **B HIN** | B | continuity (Kurt: "same pattern as A") |
+| J1D | 3 | **GND** (or shunt sense, see hypothesis) | | continuity (Kurt) |
+| J1D | 4 | **C HIN** | C | continuity (Kurt: same pattern) |
+| J1D | 5 | **C LIN** | C | continuity (Kurt: same pattern) |
+| J1D | 6 | **GND** (or shunt sense) | | continuity (Kurt) |
+| J1D | 7 | **B LIN** | B | continuity (Kurt: same pattern) |
 | J1D | 8 | **A LIN** (A driver pin 3) | A | continuity + orientation check (Kurt) |
 
-## Gate-driver pin map (IR2101S, likely)
+### Both headers at a glance
+
+```
+J1D (A/B/C)                               J2D (U/V/W)
+ 1 A HIN  2 B HIN  3 GND*  4 C HIN         1 U LIN  2 V LIN  3 GND*  4 W LIN
+ 8 A LIN  7 B LIN  6 GND*  5 C LIN         8 U HIN  7 V HIN  6 GND*  5 W HIN
+                        * one of pins 3/6 may be shunt sense (unconfirmed)
+```
+
+**The two headers are mirror images:** on J1D the top row is HIN, and on J2D the top row is LIN.
+Wire from these tables, not from a pattern.
+
+**MVP grouping (option B, all 6 half-bridges in parallel):**
+- **HIN group:** J1D 1, 2, 4 + J2D 8, 7, 5, driven by one PWM signal
+- **LIN group:** J1D 8, 7, 5 + J2D 1, 2, 4, driven by the complementary signal with dead-time
+- **Ground for the MCU/buffer:** battery − or J3D 5–8, until the pin 3/6 shunt test is done
+
+## Gate-driver pin map (IR2101S, confirmed)
 
 | Driver pin | Function | Connected to | Notes |
 |---|---|---|---|
