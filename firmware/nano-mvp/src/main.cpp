@@ -41,8 +41,8 @@ const uint16_t TOP = 400;         // 16 MHz / (2 * 400) = 20 kHz
 const uint16_t DEAD = 32;
 const uint8_t LIN_ONLY_PCT = 50;  // mode 0 low-side duty
 const uint8_t START_PCT = 5;      // mode 1 drive duty at the start of the ramp
-const uint8_t DRIVE_PCT = 75;     // mode 1 drive (LIN) duty after the ramp
-const uint16_t RAMP_MS = 1500;    // mode 1 soft-start time
+const uint8_t DRIVE_PCT = 80;     // mode 1 drive (LIN) duty after the ramp. 80% of a full 12S = 40.3 V
+const uint16_t RAMP_MS = 10000;   // mode 1 soft-start time
 
 const uint8_t PIN_HIN = 9;
 const uint8_t PIN_LIN = 10;
