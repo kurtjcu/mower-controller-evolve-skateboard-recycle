@@ -73,14 +73,19 @@ Number each header's sockets row by row from the top: 1 = top-left, 2 = top-righ
 
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J2D | 1 | | | |
-| J2D | 2 | a gate driver (which/pin TBD) | | continuity (Kurt) |
-| J2D | 3 | | | |
-| J2D | 4 | **GND** | | continuity (Kurt) |
-| J2D | 5 | | | |
+| J2D | 1 | driver, phase 1 (HIN or LIN TBD) | "bottom motor" (letters TBD) | continuity (Kurt) |
+| J2D | 2 | driver, phase 2 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 3 | **GND** | | continuity (Kurt) |
+| J2D | 4 | driver, phase 3 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 5 | driver, phase 3 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
 | J2D | 6 | **GND** | | continuity (Kurt) |
-| J2D | 7 | a gate driver (which/pin TBD) | | continuity (Kurt) |
-| J2D | 8 | | | |
+| J2D | 7 | driver, phase 2 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+| J2D | 8 | driver, phase 1 (HIN or LIN TBD) | bottom motor | continuity (Kurt) |
+
+J2D pairs are mirror-symmetric: 1+8, 2+7 and 4+5 are one phase each, and 3+6 are GND.
+(An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
+Still TBD: which motor's letters (U/V/W or A/B/C) are the "bottom motor", and which pin
+of each pair goes to driver pin 2 (HIN) and which to pin 3 (LIN).
 | J1D | 1 | | | |
 | J1D | 2 | | | |
 | J1D | 3 | | | |
