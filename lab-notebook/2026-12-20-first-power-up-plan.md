@@ -66,6 +66,13 @@ Switch off immediately if:
      I_QCC (150 µA typ each, PD60043). No shorts, no MOSFET conducting.
    - The plan's "tens of mA" was an overestimate.
    - The bootstrap supplies (VB) aren't charged yet, because LO has never been on. That's expected.
+2. **J3D measured live** (pin 1 = top-left, row by row):
+   - pin 1 = supply (VBUS, 20 V)
+   - pin 2 = nothing (NC?)
+   - pins 3 and 4 = **12 V**, fed by two separate thick traces
+   - pins 5–8 = GND
+
+   **The 12 V rail is up.** Map recorded in [nets-and-testpoints.md](../docs/recon/nets-and-testpoints.md).
 
 ## Result
 

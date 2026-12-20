@@ -19,7 +19,7 @@ Source: [gate socket notebook](../../lab-notebook/2026-12-20-gate-socket-ground-
 |---|---|---|---|
 | J1D 2×4 | 6 + 2 | **Gate drive, one motor**: HIN + LIN for 3 phases, plus 2 pins TBD | traced (Kurt). Pin order TBD |
 | J2D 2×4 | 6 + 2 | **Gate drive, the other motor**: same | traced (Kurt). Pin order TBD |
-| J3D 2×4 | 8 | DC-DC converter: +12 V / GND | traced (Kurt) |
+| J3D 2×4 | 8 | **1 = VBUS (raw battery), 2 = NC?, 3 + 4 = +12 V (two thick traces), 5–8 = GND** | measured live at 20 V (Kurt, 2026-12-20) |
 | 2×3 bottom left | 3 + 3 | Edge row = GND. Inner row = 3 signals: phase-voltage sense? | GND row measured. Signals TBD |
 | 2×3 bottom right | 3 + 3 | Same | as above |
 
@@ -51,6 +51,18 @@ and pins 5–8 come back up the other (LO, VS, HO, VB).
 
 If a driver input doesn't beep to J2D, try J1D. The motor split hypothesis may
 be wrong.
+
+### J3D pin map (measured)
+
+Same numbering convention as below: 1 = top-left, 2 = top-right, row by row.
+
+| Pin | Net | Notes |
+|---|---|---|
+| 1 | **VBUS**, raw battery | Up to 50.4 V on 12S. **Never let it reach an MCU pin.** Usable for bus-voltage sense through a divider (it fed the controller's `PSEN`, likely) |
+| 2 | NC? | nothing measured |
+| 3 | +12 V | thick trace from U1D |
+| 4 | +12 V | thick trace from U1D |
+| 5–8 | GND | |
 
 ### J1D / J2D pin map (to fill in)
 
