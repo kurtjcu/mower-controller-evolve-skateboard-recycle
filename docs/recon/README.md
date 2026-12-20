@@ -92,6 +92,6 @@ an unpowered continuity trace shows how the original design used each header pin
 - [ ] Which motor is on J1D and which is on J2D
 - [ ] Confirm the 2×3s are phase-voltage sense (inner pins go to the phase nodes through resistors?)
 - [ ] Remaining pins on `J3D` (besides 12 V and GND)
-- [ ] Do the `103` networks between J1D and J2D pull the driver inputs low (outputs safe with nothing plugged in)?
+- [x] `103` networks between J1D and J2D: **very likely pull-downs** (inferred from the 5 mA idle current and the continuity results. Confirm with one 10 kΩ input → GND reading). Inputs are also held low by the IR2101's internal pull-downs
 - [ ] MOSFET Rds(on) per half-bridge (in-circuit: known current, measure the drop) and the thermal limit (staged load test)
 - [ ] Shunt values, and where their sense lines go

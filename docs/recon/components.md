@@ -23,7 +23,7 @@ checked), `likely` (marking lookup only), `guess`.
 | J3D | 1 | — | 2×4 female 2.54 mm | Header | DC-DC converter output: +12 V / GND | | observed (Kurt) | top |
 | J1D, J2D (centre) | 2 | — | 2×4 female 2.54 mm | Header | **Gate drive**, one motor each: HIN + LIN per phase (6) + 2 TBD | | observed (Kurt) | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
 | J4D (bottom right) + 1 (bottom left) | 2 | — | 2×3 female 2.54 mm | Header | Edge row GND + 3 signals. Phase-voltage feedback. Unused for us | | likely | top, [nb](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md) |
-| RN? | 4 | `103` | SMD resistor array | 10 kΩ network | Between J1D and J2D. Pull-downs on the driver inputs? | | guess | top |
+| RN1–RN4 | 4 | `103` | SMD resistor array | 10 kΩ ×4 network (16 resistors) | Between J1D and J2D, on the header signal lines. **Very likely pull-downs** on the driver inputs: not series (header-to-driver beeps), and not pull-ups on both inputs of a phase (only 5 mA idle at 20 V, no shoot-through). One 10 kΩ reading, input pin → GND, would confirm | | likely (inferred) | top, [power-up](../../lab-notebook/2026-12-20-first-power-up-plan.md) |
 | Q? (underside) | ? | not read | ? | Power MOSFETs | Half-bridge switches, mounted to the heatsink | | observed (Kurt) | — |
 
 ## Controller board
