@@ -90,28 +90,26 @@ On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 
 | Socket | Pin | Net (driver + pin) | Phase / role | Measured how |
 |---|---|---|---|---|
-| J2D | 1 | U input: HIN or LIN, **unconfirmed (likely LIN)** | U | continuity (Kurt) |
-| J2D | 2 | V input: HIN or LIN, **unconfirmed (likely LIN)** | V | continuity (Kurt) |
+| J2D | 1 | **U LIN** (U driver pin 3) | U | continuity + orientation check (Kurt) |
+| J2D | 2 | **V LIN** (V driver pin 3) | V | continuity + orientation check (Kurt) |
 | J2D | 3 | **GND** | | continuity (Kurt) |
-| J2D | 4 | W input: HIN or LIN, **unconfirmed (likely LIN)** | W | continuity (Kurt) |
-| J2D | 5 | W input, the other one of the pair (likely HIN) | W | continuity (Kurt) |
+| J2D | 4 | **W LIN** (W driver pin 3) | W | continuity + orientation check (Kurt) |
+| J2D | 5 | **W HIN** (W driver pin 2) | W | continuity + orientation check (Kurt) |
 | J2D | 6 | **GND** | | continuity (Kurt) |
-| J2D | 7 | V input, the other one of the pair (likely HIN) | V | continuity (Kurt) |
-| J2D | 8 | U input, the other one of the pair (likely HIN) | U | continuity (Kurt) |
+| J2D | 7 | **V HIN** (V driver pin 2) | V | continuity + orientation check (Kurt) |
+| J2D | 8 | **U HIN** (U driver pin 2) | U | continuity + orientation check (Kurt) |
 
 **J2D serves the U/V/W motor.** Each phase is a pin and the pin opposite it:
 
 ```
-   1 U   2 V   3 GND   4 W      ← top row
-   8 U   7 V   6 GND   5 W      ← bottom row
+   1 U LIN   2 V LIN   3 GND   4 W LIN      ← top row
+   8 U HIN   7 V HIN   6 GND   5 W HIN      ← bottom row
 ```
 
-> ⚠ **HIN/LIN assignment on J2D is UNCONFIRMED.** It was measured by taking the
-> U/V/W drivers' "top-left middle" pin as pin 2. The photo shows those chips are
-> rotated 180° (pin-1 dot top-right), so that pin is likely **pin 3 (LIN)**.
-> If so, the top row (1, 2, 4) = **LIN** and the bottom row (8, 7, 5) = **HIN**: the
-> opposite of the table above. **Check:** the U driver's top-left corner pin
-> should beep to GND (pin 4 = COM). Then fix the table.
+**J2D complete and confirmed (2026-12-20).** The first pass logged the top row as HIN,
+because the U/V/W drivers' "top-left middle" pin was taken as pin 2. Those chips are
+rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GND
+(= pin 4, COM). So that middle pin is pin 3 (LIN), and the table above is corrected.
 
 (An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
 | J1D | 1 | **A HIN** (A driver pin 2, located by the pin-1 dot in the photo) | A | continuity (Kurt) + photo |
