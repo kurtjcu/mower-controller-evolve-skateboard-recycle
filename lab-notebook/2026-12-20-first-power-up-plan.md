@@ -93,11 +93,38 @@ Switch off immediately if:
      load, the MOSFET would sit half-on and overheat. This is the practical
      reason the MVP runs at 75% PWM, not 100%.
 
+4. **All 6 half-bridges tested statically** (U, V, W, A, B, C), using the same
+   method as step 3. Every phase behaved as expected. This was reported as a
+   single result, not phase by phase. The checks were:
+   - LIN high pulled the phase to about 0 V
+   - HIN high (after a LIN pulse) reached the rail, then settled at about 9 V
+   - idle current returned to normal afterwards
+
 ## Result
 
-_(Fill in after.)_
+**Pass at 20 V.**
+- The 12 V rail is up, and idle draw is 5 mA.
+- All 6 gate drivers and all 12 MOSFETs switch on command from the J1D/J2D
+  inputs.
+- The board's switching stage is usable.
+
+Still open before running a load at 12S:
+- the MOSFET V_ds rating
+- the U1D ground-lead corrosion
+- which of pins 3/6 is the shunt sense (not needed for the MVP)
+
+Step 2 (42 V via 100 Ω) has not been run yet.
 
 ## Next
+
+**Update after step 4:** the static single-input tests are done at 20 V. The next
+stage is MCU-driven PWM into one half-bridge at 20 V:
+1. low side only first
+2. then HIN and LIN alternately, with a dead time between them
+3. then a resistive load
+4. then all six half-bridges paralleled with the motor, still on the bench supply
+
+12S waits on the V_ds check. The original plan is below.
 
 If step 1 (20 V) is clean, do step 2 (42 V via 100 Ω). Then remove the 100 Ω,
 repeat at the full 42 V, and move to
