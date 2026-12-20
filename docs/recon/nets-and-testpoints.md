@@ -106,6 +106,14 @@ On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
    8 U HIN   7 V HIN   6 GND   5 W HIN      ← bottom row
 ```
 
+> **Hypothesis (Kurt): one of the "GND" pins (3 or 6) on each of J1D/J2D is actually the
+> shunt current-sense line.** A sense tap on the bridge side of a ~mΩ wire shunt beeps
+> to GND on a continuity tester, so it would look like GND. This fits the controller's LM358
+> next to `J1DM`, and one shunt loop per motor.
+> **Test:** board unpowered. Bench supply in CC at ~2 A (≤ 3 V limit) across one shunt
+> loop's ends. Measure mV from battery − to pin 3 and to pin 6. ~0 mV = true GND, a few mV =
+> sense. R_shunt = V/I.
+
 **J2D complete and confirmed (2026-12-20).** The first pass logged the top row as HIN,
 because the U/V/W drivers' "top-left middle" pin was taken as pin 2. Those chips are
 rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GND
