@@ -83,8 +83,8 @@ by position:
 
 | Driver | Pin-1 dot | Pins 1–4 (VCC, HIN, LIN, COM) |
 |---|---|---|
-| A | bottom-left (text upright) | bottom edge, left → right |
-| U, W (V unreadable, assumed the same) | **top-right** (text upside down) | **top edge, right → left** |
+| A | bottom-left (text upright). **Confirmed:** the bottom-right corner (pin 4) beeps to GND | bottom edge, left → right |
+| U, W (V unreadable, assumed the same) | **top-right** (text upside down). **Confirmed on U:** the top-left corner (pin 4) beeps to GND | **top edge, right → left** |
 
 On U/V/W, the "top-left middle" pin is **pin 3 = LIN**, not pin 2.
 
@@ -120,14 +120,14 @@ rotated 180°, and Kurt confirmed the U driver's top-left corner pin beeps to GN
 (= pin 4, COM). So that middle pin is pin 3 (LIN), and the table above is corrected.
 
 (An earlier note had 4 + 6 as GND. Kurt corrected it to 3 + 6.)
-| J1D | 1 | **A HIN** (A driver pin 2, located by the pin-1 dot in the photo) | A | continuity (Kurt) + photo |
+| J1D | 1 | **A HIN** (A driver pin 2) | A | continuity + orientation check (Kurt: A's bottom-right corner = pin 4 beeps to GND) |
 | J1D | 2 | | | |
 | J1D | 3 | **GND** | | continuity (Kurt) |
 | J1D | 4 | | | |
 | J1D | 5 | | | |
 | J1D | 6 | **GND** | | continuity (Kurt) |
 | J1D | 7 | | | |
-| J1D | 8 | **A LIN** (A driver pin 3) | A | continuity (Kurt) + photo |
+| J1D | 8 | **A LIN** (A driver pin 3) | A | continuity + orientation check (Kurt) |
 
 ## Gate-driver pin map (IR2101S, likely)
 
