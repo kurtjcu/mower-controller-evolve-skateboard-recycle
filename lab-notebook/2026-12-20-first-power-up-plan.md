@@ -73,6 +73,25 @@ Switch off immediately if:
    - pins 5–8 = GND
 
    **The 12 V rail is up.** Map recorded in [nets-and-testpoints.md](../docs/recon/nets-and-testpoints.md).
+3. **Static high-side test, no load.** 12 V from J3D was fed through a series
+   resistor: a LIN pulse first, then HIN held high. The phase voltage was measured
+   to GND.
+   - The phase went to the **supply rail (20 V)** at first.
+   - It then **dropped fairly quickly to about 9 V** and settled there.
+   - The input trigger path works: J-header → IR2101 → high-side MOSFET.
+   - **Explanation (inferred, not yet measured):**
+     - The bootstrap cap discharges through the driver's quiescent current, so
+       the full gate drive only lasts milliseconds.
+     - Once the phase falls below about 11 V, the bootstrap diode (RS1M) forward
+       biases and feeds the gate straight from the 12 V rail. The gate ends up
+       at about 12 − 0.7 ≈ 11.3 V absolute.
+     - The MOSFET then works as a source follower, so the phase sits at about
+       11.3 V − V_th, which gives ≈ 9 V. That implies V_th ≈ 2–3 V.
+   - **To confirm:** HO (driver pin 7) to GND should read about 11.3 V, and HO to
+     VS (pin 7 to pin 6) should read about 2–3 V.
+   - **Implication:** holding the high side on steadily is not usable. With a
+     load, the MOSFET would sit half-on and overheat. This is the practical
+     reason the MVP runs at 75% PWM, not 100%.
 
 ## Result
 
