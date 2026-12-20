@@ -122,23 +122,25 @@ flowchart LR
 
 ## 3. Header pinouts
 
-Counted **IC-style, round the header**: 1–4 left → right along the top row, then 5–8
-right → left along the bottom row (pin 8 sits under pin 1).
+J1D/J2D use **silkscreen numbering**, corrected on 2026-12-20. Pin 1 is the silkscreen circle, at the
+**top-right** in this view. Odd pins run along the top row, even pins along the bottom, and pin 2
+sits under pin 1. Each phase is an odd/even pair. The old IC-style labels are converted in
+[nets-and-testpoints.md](nets-and-testpoints.md).
 
 ### J1D: A/B/C motor gate drive
 
 ```mermaid
 block-beta
   columns 4
-  j1p1["1 · A HIN"] j1p2["2 · B HIN"] j1p3["3 · SHUNT"] j1p4["4 · C HIN"]
-  j1p8["8 · A LIN"] j1p7["7 · B LIN"] j1p6["6 · GND"] j1p5["5 · C LIN"]
+  j1p7["7 · A HIN"] j1p5["5 · B HIN"] j1p3["3 · SHUNT"] j1p1["1● · C HIN"]
+  j1p8["8 · A LIN"] j1p6["6 · B LIN"] j1p4["4 · GND"] j1p2["2 · C LIN"]
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
   classDef gnd fill:#343a40,stroke:#000,color:#fff
   classDef shunt fill:#fff3cd,stroke:#b8860b,color:#000
-  class j1p1,j1p2,j1p4 hin
-  class j1p8,j1p7,j1p5 lin
-  class j1p6 gnd
+  class j1p7,j1p5,j1p1 hin
+  class j1p8,j1p6,j1p2 lin
+  class j1p4 gnd
   class j1p3 shunt
 ```
 
@@ -147,22 +149,24 @@ block-beta
 ```mermaid
 block-beta
   columns 4
-  j2p1["1 · U LIN"] j2p2["2 · V LIN"] j2p3["3 · GND"] j2p4["4 · W LIN"]
-  j2p8["8 · U HIN"] j2p7["7 · V HIN"] j2p6["6 · SHUNT"] j2p5["5 · W HIN"]
+  j2p7["7 · U LIN"] j2p5["5 · V LIN"] j2p3["3 · GND"] j2p1["1● · W LIN"]
+  j2p8["8 · U HIN"] j2p6["6 · V HIN"] j2p4["4 · SHUNT"] j2p2["2 · W HIN"]
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
   classDef lin fill:#cfe2ff,stroke:#0a58ca,color:#000
   classDef gnd fill:#343a40,stroke:#000,color:#fff
   classDef shunt fill:#fff3cd,stroke:#b8860b,color:#000
-  class j2p8,j2p7,j2p5 hin
-  class j2p1,j2p2,j2p4 lin
+  class j2p8,j2p6,j2p2 hin
+  class j2p7,j2p5,j2p1 lin
   class j2p3 gnd
-  class j2p6 shunt
+  class j2p4 shunt
 ```
 
-**SHUNT** = low-side shunt current sense for that motor bridge (J1D-3, J2D-6). Traced by Kurt
+● = silkscreen pin-1 circle.
+
+**SHUNT** = low-side shunt current sense for that motor bridge (J1D-3, J2D-4). Traced by Kurt
 with the header housings removed (2026-12-20). It beeps to GND because it sits across a ~mΩ
 shunt. **Never connect it to GND or MCU ground:** the header trace would then carry part of
-the motor current. True GND is J1D-6 and J2D-3, or J3D 5–8.
+the motor current. True GND is J1D-4 and J2D-3, or J3D 5–8.
 
 ### J3D: power
 
@@ -184,8 +188,9 @@ block-beta
 ⚠ **J3D pin 1 is raw battery voltage** (up to 50.4 V on 12S), right next to the 12 V pins.
 It must never reach an MCU pin directly.
 
-> J3D was counted before the IC-style convention was agreed. Pins 5–8 are all GND, so
-> the numbering of the bottom row makes no difference here.
+> J3D is still labelled with the old scheme (pin 1 = top-left, counted by Kurt). Its pads
+> haven't been checked against a silkscreen pin-1 marker yet, so its **numbers** are
+> unconfirmed. The **positions** shown here are as measured. The VBUS pin is the top-left one in this view.
 
 ---
 
@@ -221,8 +226,8 @@ block-beta
 
 ```mermaid
 flowchart LR
-  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 2, 4<br/>J2D 8, 7, 5"]
-  MCU -->|D10: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 8, 7, 5<br/>J2D 1, 2, 4"]
+  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 5, 7<br/>J2D 2, 6, 8"]
+  MCU -->|D10: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 2, 6, 8<br/>J2D 1, 5, 7"]
   GND["GND<br/>J3D 5–8"] --- MCU
   V12["+12 V<br/>J3D 3, 4"] -->|VIN bench / 5 V buck later| MCU
   HIN --> BRIDGE["6 half-bridges"]

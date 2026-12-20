@@ -76,6 +76,14 @@ A brushed-motor controller doesn't need it.
     - **J1D: pin 3 = shunt sense, pin 6 = GND**
     - **J2D: pin 6 = shunt sense, pin 3 = GND** (mirrored, like the HIN/LIN rows)
   - The sense pins beep to GND only because they sit across a ~mΩ shunt.
+  - **Numbering correction, later 2026-12-20:** with the housings off, the pads show a
+    **silkscreen pin-1 circle**. It sits at the top-right in our view, on both headers,
+    so the IC-style numbers above were a guess and are wrong.
+    - In silkscreen numbering (odd = top row, pin 2 under pin 1), the shunt is
+      **J1D-3 / J2D-4** and GND is **J1D-4 / J2D-3**.
+    - The pads are where they were; only the labels change. Conversion table and new
+      maps: [nets-and-testpoints.md](../docs/recon/nets-and-testpoints.md).
+    - Photo: [pads with housings removed](../photos/2026-12-20_top_J1D-J2D-pads-silkscreen.jpg).
   - Not yet measured: the shunt value, using the 2 A test.
 - [x] Which motor (U/V/W or A/B/C) is on J1D and which is on J2D. (J1D = A/B/C, J2D = U/V/W)
 - [ ] Confirm that the 2×3 inner-row pins go to the phase nodes (through resistors?), not to the driver inputs.
