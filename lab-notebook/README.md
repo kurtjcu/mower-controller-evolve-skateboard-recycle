@@ -19,3 +19,4 @@ Rules:
 | 2026-12-20 | [Controller board survey](2026-12-20-controller-board-survey.md) | ST LQFP-48 MCU with an SWD header. 2×3 headers (U V W / C B A), first read as gate drive (later revised, see below). `J3DM` = +12 V. `J2DM` reworked with magnet wire |
 | 2026-12-20 | [Gate socket ground pins](2026-12-20-gate-socket-ground-pins.md) | On each 2×3 the edge row is GND, with 3 signals. **Update:** the gate drive is on J1D/J2D (2 signals per phase, so IR2101). The 2×3s are probably phase-voltage sense. J3D = DC-DC |
 | 2026-12-20 | [Detail photo assessment](2026-12-20-detail-photo-assessment.md) | 7 close-ups. **IR2101S confirmed. U1D = LM2596HVS-12. Inductor 33 µH (not 68).** Corrosion on U1D, rework residue on J2D |
+| 2026-12-20 | [First power-up (plan)](2026-12-20-first-power-up-plan.md) | 42 V / 2 A CC LED driver, 100 Ω series limiter, no MCU or motor. Expected values and stop conditions |
