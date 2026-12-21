@@ -9,6 +9,7 @@ Detailed records:
 - [components.md](components.md) — every identified part
 - [nets-and-testpoints.md](nets-and-testpoints.md) — traced connections and test points
 - [board-diagrams.md](board-diagrams.md) — Mermaid diagrams: layout, signal flow, header pinouts, MVP wiring
+- [evolve-model-history.md](evolve-model-history.md) — Evolve models, motor wattages and ESC ratings over time (desk research, unconfirmed)
 
 The ESC is a **two-board stack** by the same designer ("A.M."):
 
@@ -21,6 +22,8 @@ The ESC is a **two-board stack** by the same designer ("A.M."):
 | Notebook | [top-side survey](../../lab-notebook/2026-12-20-top-side-photo-survey.md) | [controller survey](../../lab-notebook/2026-12-20-controller-board-survey.md) |
 
 Still unknown: which skateboard model it came from, and its condition on arrival.
+Most likely a Bamboo/Carbon GT, probably 10S (unconfirmed, desk research:
+[evolve-model-history.md](evolve-model-history.md)).
 
 ## Board-to-board connectors
 
