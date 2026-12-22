@@ -8,6 +8,8 @@ Detailed records:
 
 - [components.md](components.md) — every identified part
 - [nets-and-testpoints.md](nets-and-testpoints.md) — traced connections and test points
+- [board-diagrams.md](board-diagrams.md) — Mermaid diagrams: layout, signal flow, header pinouts, MVP wiring
+- [evolve-model-history.md](evolve-model-history.md) — Evolve models, motor wattages and ESC ratings over time (desk research, unconfirmed)
 
 The ESC is a **two-board stack** by the same designer ("A.M."):
 
@@ -20,6 +22,8 @@ The ESC is a **two-board stack** by the same designer ("A.M."):
 | Notebook | [top-side survey](../../lab-notebook/2026-12-20-top-side-photo-survey.md) | [controller survey](../../lab-notebook/2026-12-20-controller-board-survey.md) |
 
 Still unknown: which skateboard model it came from, and its condition on arrival.
+Most likely a Bamboo/Carbon GT, probably 10S (unconfirmed, desk research:
+[evolve-model-history.md](evolve-model-history.md)).
 
 ## Board-to-board connectors
 
@@ -50,7 +54,8 @@ Pin-level mapping goes in [nets-and-testpoints.md](nets-and-testpoints.md).
 - 6× **IR2101S**, **confirmed** from the marking `IR2101S / 634P` ([detail photos](../../lab-notebook/2026-12-20-detail-photo-assessment.md)), one per half-bridge
 - **Two inputs per phase** (HIN + LIN) on J1D/J2D ([notebook](../../lab-notebook/2026-12-20-gate-socket-ground-pins.md))
 - Bootstrap diodes: RS1M (SMA), one per driver (`D1x`)
-- Logic level: 3.3 V-compatible ("3.3 V, 5 V and 15 V input logic compatible"; IRS2101 V_IH ≥ 2.5 V)
+- Logic level: **V_IH ≥ 3.0 V, V_IL ≤ 0.8 V** (IR PD60043). 5 V logic is comfortable. 3.3 V is marginal, so use a 5 V HCT buffer
+- **Internal pull-downs on HIN/LIN** (datasheet block diagram). Unconnected inputs mean that half-bridge is off
 - Driver supply: **12 V** from the on-board buck `U1D`, via J3D
 - Dead-time: **none in the IR2101**, so the MCU must provide it (general knowledge; confirm on the datasheet)
 
@@ -91,6 +96,6 @@ an unpowered continuity trace shows how the original design used each header pin
 - [ ] Which motor is on J1D and which is on J2D
 - [ ] Confirm the 2×3s are phase-voltage sense (inner pins go to the phase nodes through resistors?)
 - [ ] Remaining pins on `J3D` (besides 12 V and GND)
-- [ ] Do the `103` networks between J1D and J2D pull the driver inputs low (outputs safe with nothing plugged in)?
+- [x] `103` networks between J1D and J2D: **very likely pull-downs** (inferred from the 5 mA idle current and the continuity results. Confirm with one 10 kΩ input → GND reading). Inputs are also held low by the IR2101's internal pull-downs
 - [ ] MOSFET Rds(on) per half-bridge (in-circuit: known current, measure the drop) and the thermal limit (staged load test)
 - [ ] Shunt values, and where their sense lines go

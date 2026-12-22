@@ -164,10 +164,14 @@ It never exceeds what the motor ran on with 10S. The motor just slows a little
 as the pack drains. The upper bound is 83 % (= 42 V at a full pack).
 
 MVP feature set:
-- option B wiring (single-ended, all 6 half-bridges in parallel), synchronous rectification
-- PWM ~16–20 kHz, **fixed 75 %**
-- **soft-start ramp**, 0 → 75 % over ~1–2 s
-- on/off input (switch). Off or MCU reset leaves all inputs low, so the bridge is off
+- **option B** wiring (motor + to all 6 paralleled phases, motor − to battery −,
+  HIN = drive), synchronous rectification
+- PWM 31.4 kHz (Timer2, D11/D3; was 20 kHz on D9/D10 until D9 was damaged 2026-12-22). The bench firmware uses **80 %** (40.3 V on a full 12S). The 75 % above
+  is the conservative alternative
+- **soft-start ramp**, 0 → setpoint over 10 s (bench setting)
+- **no enable input (Kurt):** the motor starts (soft ramp) as soon as the
+  controller is powered. On/off is the power switch / e-stop. An MCU reset leaves
+  all inputs low, so the bridge is off
 - hardware: **fuse + e-stop/contactor** in battery positive, and a **plug-in LiPo cell
   alarm** on the balance lead (instead of a firmware LVC)
 
@@ -192,6 +196,47 @@ fail. Ways to confirm without dismounting:
 
 **Fit:** ideal for a blade motor (one direction). The 3 + 3 H-bridge is
 needed only if the motor must reverse (a drive motor).
+
+## Option B-low: low-side drive (not used for the MVP; use it if current sensing is added)
+
+> Briefly chosen on 2026-12-20, then reverted the same day. With no current sensing
+> in the MVP, option B is safer to handle: both motor leads sit at battery − when off.
+
+Same 6 paralleled half-bridges as option B, but the motor is flipped:
+
+```
+ battery + ──(+ M −)── U V W A B C (all tied)
+```
+
+| State | All LIN | All HIN | Result |
+|---|---|---|---|
+| Drive | PWM, duty = speed (75 % MVP) | complement of LIN, with dead time | motor sees duty × VBUS |
+| Coast / idle | low | low | all off. The motor's − terminal floats up to battery +, so the motor sees 0 V |
+| Brake | low | high | motor shorted through the high sides (not used in the MVP) |
+
+**Why (Kurt, 2026-12-20): the board's shunts are low-side**, from the bridge
+return to GND.
+- With the motor's − terminal on the phases, the **drive** current flows through
+  the low-side MOSFETs and the shunts. The sense voltage is **positive** and
+  readable by an MCU ADC once it is amplified.
+- In option B, the shunts saw only the freewheel current, which was negative.
+
+**Also gained:**
+- **The bootstrap problem flips in our favour.** The bootstrap caps recharge
+  on every drive (LIN) pulse. The high side only carries the freewheel current,
+  which is short at 75 % drive.
+- **Mode 0 of the firmware (LIN only) already runs this topology**,
+  non-synchronously: the freewheel current goes through the high-side body diodes.
+
+**Watch:**
+- **Motor + is permanently at battery +.** The fuse and the e-stop/contactor go
+  in battery + **upstream of the motor** as well as the board.
+- Treat both motor leads as live whenever the pack is connected.
+- **A shorted low-side MOSFET runs the motor flat out.** That is the same failure
+  class as a shorted high side in option B, with the same mitigation (fuse +
+  contactor).
+- **Firmware:** duty applies to LIN, and HIN is the complement. See
+  [firmware/nano-mvp](../firmware/nano-mvp/).
 
 ## Optional: phase-voltage feedback (2×3 sockets)
 
@@ -227,6 +272,8 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-20 | **MVP wiring back to option B** (high-side drive: motor + to phases, motor − to battery −). **No enable input** (Kurt): the motor soft-starts at power-up, and on/off is done by switching the power. No watchdog, because the old Nano bootloader gets stuck in a reset loop after a watchdog reset | No current sensing in the MVP, so the low-side shunt gives no reason to flip the motor. With option B the motor leads are at battery − when off | Kurt |
+| 2026-12-20 | ~~**MVP wiring = option B-low**~~ (reverted, see above) (low-side drive): motor + to battery +, motor − to the 6 paralleled phases. The controller switches the motor on by pulling low (LIN = drive, 75 %). Arduino Nano drives the headers | The shunts are low-side (Kurt), so only low-side drive puts the motor current through them as a positive signal. Bootstrap recharges on every drive pulse | Kurt |
 | 2026-12-20 | **MVP = fixed 75 % duty**, soft start, on/off. No voltage compensation. LVC by a plug-in cell alarm | Keep the first build simple. 75 % never exceeds 37.8 V on a full 12S pack | Kurt |
 | 2026-12-20 | (Later) Run the Ryobi 36 V motor from a 12S LiPo with voltage-compensated duty (≤ 42 V effective), LVC at 42 V bus | The motor is proven on 10S. 12S is the pack on hand. Kurt doesn't want to over-volt the motor | Kurt |
 | 2026-12-20 | **Don't dismount the MOSFETs** (under thermal paste on the heatsink). Characterise them in-circuit instead: measure Rds(on) from the voltage drop at a known current, and find the thermal limits by staged load tests with a heatsink temperature probe | Disassembly risks the thermal interface for little gain. The 63 V caps and 60 V LM2596HVS suggest ≥ 60 V parts | Kurt |
