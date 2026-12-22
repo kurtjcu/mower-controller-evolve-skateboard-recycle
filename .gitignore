@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Full-resolution / raw photos stay offline — drop them here, run scripts/resize_photos.py
+photos/_raw/
+*.CR2
+*.CR3
+*.NEF
+*.ARW
+*.DNG
+*.dng
+*.HEIC
+*.heic
+
+# Datasheets are linked, not redistributed
+datasheets/*.pdf
+
+# Firmware build output (later)
+build/
+.pio/
+*.elf
+*.hex
+*.bin
+*.map
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local-only Claude Code settings
+.claude/settings.local.json
