@@ -37,11 +37,16 @@ the Nano covers it.
 
 | Nano pin | Goes to | Notes |
 |---|---|---|
-| D9 (OC1A) | all HIN: J1D-1, 5, 7 and J2D-2, 6, 8 | Timer1, non-inverting |
-| D10 (OC1B) | all LIN: J1D-2, 6, 8 and J2D-1, 5, 7 | Timer1, inverting |
+| **D11 (OC2A)** | all HIN: J1D-1, 5, 7 and J2D-2, 6, 8 | Timer2, non-inverting. 220 Ω in series recommended |
+| **D3 (OC2B)** | all LIN: J1D-2, 6, 8 and J2D-1, 5, 7 | Timer2, inverting. 220 Ω in series recommended |
 | GND | **J3D-5…8**. Also J1D-4 / J2D-3 as a ground run alongside the signal wires | **Never J1D-3 or J2D-4: those are the shunt sense** |
 
 (J1D/J2D pin numbers are silkscreen-based, corrected 2026-12-20. See [nets-and-testpoints](recon/nets-and-testpoints.md).)
+
+**Pins moved from D9/D10 to D11/D3 (2026-12-22).** A solder bridge between D9 and D10
+damaged D9 on the bench Nano ([notebook](../lab-notebook/2026-12-22-hin-lin-in-phase-solder-bridge.md)).
+Timer2 drives D11/D3 at a fixed 31.4 kHz (Kurt's choice over 3.9 kHz). A fresh Nano can go back
+to Timer1 on D9/D10 at 20 kHz by building with `-DGATE_TIMER2=0`.
 | VIN | J3D-3 or 4 (12 V) | See the note on 12 V into VIN below |
 
 **12 V into VIN.** This is fine for the bench, but use a dedicated 5 V supply for the mower.
@@ -52,7 +57,10 @@ the Nano covers it.
 - For the mower, where the rail will carry motor noise, feed a separate 5 V buck module
   (or a 7805) from the 12 V rail into the Nano's **5V** pin, and leave VIN unconnected.
 
-- **PWM:** 20 kHz (TOP = 400 at 16 MHz), with **2 µs dead time** (32 counts).
+- **PWM:** 31.4 kHz on Timer2 (TOP = 255, phase correct), or 20 kHz on Timer1
+  (TOP = 400). Either way **2 µs dead time** (32 counts of 62.5 ns).
+  - At 31.4 kHz the dead time is 12.5% of each period, and switching loss is
+    roughly 1.5× that at 20 kHz (estimate; the gates are slow).
   - This is conservative on purpose. The IR2101 itself needs only about
     150–220 ns per switch, with a 50 ns mismatch between outputs (PD60043).
   - The real limit is the MOSFET turn-off time. Those MOSFETs are unidentified.

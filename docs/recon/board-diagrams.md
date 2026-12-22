@@ -226,8 +226,8 @@ block-beta
 
 ```mermaid
 flowchart LR
-  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D9: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 5, 7<br/>J2D 2, 6, 8"]
-  MCU -->|D10: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 2, 6, 8<br/>J2D 1, 5, 7"]
+  MCU["Arduino Nano<br/>(5 V, no buffer)"] -->|D11: HIN<br/>DRIVE 80 %| HIN["HIN group<br/>J1D 1, 5, 7<br/>J2D 2, 6, 8"]
+  MCU -->|D3: LIN<br/>freewheel, complement| LIN["LIN group<br/>J1D 2, 6, 8<br/>J2D 1, 5, 7"]
   GND["GND<br/>J3D 5–8"] --- MCU
   V12["+12 V<br/>J3D 3, 4"] -->|VIN bench / 5 V buck later| MCU
   HIN --> BRIDGE["6 half-bridges"]

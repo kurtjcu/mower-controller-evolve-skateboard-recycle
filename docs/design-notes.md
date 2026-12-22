@@ -166,7 +166,7 @@ as the pack drains. The upper bound is 83 % (= 42 V at a full pack).
 MVP feature set:
 - **option B** wiring (motor + to all 6 paralleled phases, motor − to battery −,
   HIN = drive), synchronous rectification
-- PWM 20 kHz. The bench firmware uses **80 %** (40.3 V on a full 12S). The 75 % above
+- PWM 31.4 kHz (Timer2, D11/D3; was 20 kHz on D9/D10 until D9 was damaged 2026-12-22). The bench firmware uses **80 %** (40.3 V on a full 12S). The 75 % above
   is the conservative alternative
 - **soft-start ramp**, 0 → setpoint over 10 s (bench setting)
 - **no enable input (Kurt):** the motor starts (soft ramp) as soon as the
