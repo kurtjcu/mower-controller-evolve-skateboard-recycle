@@ -54,7 +54,7 @@ const uint8_t PIN_LIN = 10;
 
 static uint16_t hinCounts = 0;  // current OCR1A
 
-static uint16_t pctToCounts(uint8_t pct) {
+__attribute__((unused)) static uint16_t pctToCounts(uint8_t pct) {
   return (uint32_t)TOP * pct / 100;
 }
 
@@ -109,10 +109,49 @@ static void timerInit(bool hinEnabled, uint16_t ocrA, uint16_t ocrB) {
 static unsigned long rampT0 = 0;
 #endif
 
+#if TEST_MODE == 2
+// Pin/polarity diagnostic. BRIDGE POWER OFF. Steps through known states, 4 s
+// each, and prints the step name. Use it to check which scope channel is which
+// pin and that each one displays the right way up.
+//   A: D9 HIGH, D10 LOW (static, timer off)
+//   B: D9 LOW,  D10 HIGH (static, timer off)
+//   C: D9 PWM 25% high (non-inverting, OCR1A=100), D10 held low
+//   D: D10 PWM 25% high (inverting, OCR1B=300), D9 held low
+//   E: both: D9 25% high around the count bottom, D10 25% high around the top.
+//      Opposite halves of the period, 12.5 us apart, never together.
+static void diagStep(uint8_t step) {
+  switch (step) {
+    case 0:
+      outputsOff();
+      digitalWrite(PIN_HIN, HIGH);
+      Serial.println(F("A: D9 HIGH, D10 LOW (static)"));
+      break;
+    case 1:
+      outputsOff();
+      digitalWrite(PIN_LIN, HIGH);
+      Serial.println(F("B: D9 LOW, D10 HIGH (static)"));
+      break;
+    case 2:
+      timerInit(true, 100, TOP);  // OCR1B = TOP: inverting LIN never goes high
+      TCCR1A &= ~(_BV(COM1B1) | _BV(COM1B0));  // and disconnect it: plain GPIO low
+      Serial.println(F("C: D9 PWM 25% high, D10 low"));
+      break;
+    case 3:
+      timerInit(false, 0, 300);
+      Serial.println(F("D: D10 PWM 25% high, D9 low"));
+      break;
+    default:
+      timerInit(true, 100, 300);
+      Serial.println(F("E: D9 25% + D10 25%, opposite halves"));
+      break;
+  }
+}
+#endif
+
 // Onboard LED (D13) mirrors the drive duty. D13 has no hardware PWM, so this is
 // software PWM from loop() at ~500 Hz. That is plenty for an indicator, and
 // independent of the Timer1 gate signals.
-static void ledShow(uint16_t counts) {
+__attribute__((unused)) static void ledShow(uint16_t counts) {
   const uint16_t PERIOD_US = 2000;
   const uint16_t phase = micros() % PERIOD_US;
   digitalWrite(LED_BUILTIN, phase < (uint32_t)PERIOD_US * counts / TOP ? HIGH : LOW);
@@ -135,8 +174,10 @@ void setup() {
   timerInit(true, 0, DEAD);
   rampT0 = millis();
   Serial.println(F("MODE 1: high-side drive, soft start"));
+#elif TEST_MODE == 2
+  Serial.println(F("MODE 2: pin/polarity diagnostic. BRIDGE POWER OFF."));
 #else
-#error "TEST_MODE must be 0 or 1"
+#error "TEST_MODE must be 0, 1 or 2"
 #endif
   Serial.print(F("PWM Hz = "));
   Serial.println(F_CPU / (2UL * TOP));
@@ -148,6 +189,14 @@ void loop() {
   const unsigned long t = millis() - rampT0;
   setHinCounts(t >= RAMP_MS ? target : (uint32_t)target * t / RAMP_MS);
   ledShow(hinCounts);
+#elif TEST_MODE == 2
+  static uint8_t step = 0xFF;
+  const uint8_t now = (millis() / 4000) % 5;
+  if (now != step) {
+    step = now;
+    diagStep(step);
+  }
+  digitalWrite(LED_BUILTIN, step == 0 ? HIGH : LOW);  // LED on during step A
 #else
   ledShow(pctToCounts(LIN_ONLY_PCT));
 #endif
