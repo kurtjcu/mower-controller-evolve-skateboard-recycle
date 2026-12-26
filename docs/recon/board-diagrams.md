@@ -234,7 +234,8 @@ flowchart LR
   LIN --> BRIDGE
   POS["battery +<br/>via fuse + e-stop"] --> BRIDGE
   BRIDGE --> PH["U V W A B C<br/>tied together"]
-  PH -->|motor +| M(("Ryobi 36 V<br/>motor"))
+  PH --> CB["DC breaker<br/>Deta 6665-20B<br/>20 A 2P"]
+  CB -->|motor +| M(("Ryobi 36 V<br/>motor"))
   M -->|motor −, heavy wire| NEG["battery −"]
 
   classDef hin fill:#f8d7da,stroke:#c00,color:#000

@@ -177,6 +177,64 @@ MVP feature set:
 
 Deferred: voltage-compensated duty, firmware LVC, current limiting, braking.
 
+### Motor protection: DC breaker in the motor lead (Kurt, 2026-12-22)
+
+**Part:** Deta **6665-20B**, a 20 A, 2-pole **DC** miniature circuit breaker
+(Deta sells it for solar PV; max voltage 240 V per
+[Deta's product page](https://detaelectrical.com.au/products/miniature-circuit-20a-dc-breaker-2p)).
+"20B" suggests a **B trip curve**. That's inferred from the part number, so
+confirm it on the label **(unconfirmed)**.
+
+**Where:** in series with the motor, between the controller's tied phase
+outputs and motor +.
+
+**Why it must be DC-rated:**
+- The motor's inductance and the synchronous freewheel keep current flowing
+  through the breaker in every PWM cycle. The voltage across it is PWM, but the
+  current is steady DC with a small ripple, and never reaches zero.
+- An AC-only breaker relies on the current passing through zero to put out the
+  arc. At 50 V DC it may not interrupt.
+- An AC kA rating (e.g. "10 kA") says nothing about DC breaking.
+
+**Why 20 A, B curve:**
+- Rough mowing current at 80 % duty on 12S (~40 V), from published mower data
+  and generic 36 V motors. Not measured on this motor **(unconfirmed)**:
+
+  | Condition | Current |
+  |---|---|
+  | Blade spinning, not cutting | 3–6 A |
+  | Normal mowing | 5–12 A |
+  | Thick grass, in bursts | 15–20 A |
+  | Jammed blade, stalled | likely 100 A or more |
+
+- A B curve trips instantly at 3–5× rating (60–100 A AC, often ~1.4× higher on
+  DC), so a jammed blade trips it straight away.
+- Motors normally need a C curve for starting inrush. The 10 s soft start
+  removes that inrush.
+- 20 A also sits under the rough ~30 A planning figure for the board
+  ([model history](recon/evolve-model-history.md)), so the breaker protects the
+  controller too.
+
+**Wiring:**
+- Follow the breaker's +/− polarity: current enters at + (controller side) and
+  leaves at − (motor side). Check its wiring diagram.
+- Use both poles in series in the motor lead, for more arc-breaking capacity.
+  Alternatively, put one pole in each motor lead.
+- Wiring must be rated ≥ 20 A (2.5 mm² for short runs).
+
+**It does not replace the battery-side fuse.** A fault inside the controller
+(a shorted MOSFET, or shoot-through) draws from the battery without passing
+through the motor lead. Keep a 58 V-rated fuse (~30 A) plus the e-stop in
+battery +. Standard car blade fuses are only rated 32 V DC.
+
+**After a trip:** turn the controller off, reset the breaker, then power on, so
+the soft start runs. Resetting the breaker with the controller still running
+puts the full duty straight onto a stopped motor.
+
+**To do:** measure the real running current with a clamp meter while mowing,
+and the stall current from the winding resistance (bench supply at 2 A constant
+current, locked rotor, I_stall ≈ 40 V ÷ (R + ~0.05 Ω)).
+
 ### Board voltage margins on 12S (50.4 V max)
 
 | Part | Rating | Margin at 50.4 V | Status |
@@ -272,6 +330,7 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-22 | **Deta 6665-20B (20 A, 2-pole, DC-rated) breaker in the motor lead**, plus the battery-side fuse kept. Replaces an AC-only Deta MCB | An AC breaker may not interrupt a 50 V DC arc. The B curve trips instantly on a jammed blade; the soft start removes the inrush that would otherwise need a C curve | [motor protection](#motor-protection-dc-breaker-in-the-motor-lead-kurt-2026-12-22) |
 | 2026-12-20 | **MVP wiring back to option B** (high-side drive: motor + to phases, motor − to battery −). **No enable input** (Kurt): the motor soft-starts at power-up, and on/off is done by switching the power. No watchdog, because the old Nano bootloader gets stuck in a reset loop after a watchdog reset | No current sensing in the MVP, so the low-side shunt gives no reason to flip the motor. With option B the motor leads are at battery − when off | Kurt |
 | 2026-12-20 | ~~**MVP wiring = option B-low**~~ (reverted, see above) (low-side drive): motor + to battery +, motor − to the 6 paralleled phases. The controller switches the motor on by pulling low (LIN = drive, 75 %). Arduino Nano drives the headers | The shunts are low-side (Kurt), so only low-side drive puts the motor current through them as a positive signal. Bootstrap recharges on every drive pulse | Kurt |
 | 2026-12-20 | **MVP = fixed 75 % duty**, soft start, on/off. No voltage compensation. LVC by a plug-in cell alarm | Keep the first build simple. 75 % never exceeds 37.8 V on a full 12S pack | Kurt |
