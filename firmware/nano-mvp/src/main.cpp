@@ -87,7 +87,7 @@ const uint16_t DEAD = 32;
 const uint16_t MIN_LIN = TOP / 20;  // low side on >= 5% per period, to recharge bootstrap
 const uint8_t LIN_ONLY_PCT = 50;  // mode 0 low-side duty
 const uint8_t DRIVE_PCT = 80;     // mode 1 drive (HIN) duty. 80% of a full 12S = 40.3 V
-const uint16_t RAMP_MS = 10000;   // mode 1 soft-start time
+const uint16_t RAMP_MS = 2000;    // mode 1 soft-start time
 
 static uint16_t hinCounts = 0;  // current HIN compare value
 
