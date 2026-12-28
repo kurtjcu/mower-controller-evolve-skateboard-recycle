@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Project-local OpenSpec CLI. Nothing is installed globally: npx fetches the
+# pinned version into its cache and runs it inside the `dev` distrobox.
+# Usage: bash scripts/openspec <args>   e.g. bash scripts/openspec list --json
+set -euo pipefail
+
+OPENSPEC_VERSION="2.4.1"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export OPENSPEC_TELEMETRY="${OPENSPEC_TELEMETRY:-0}"
+
+if [ -e /run/.containerenv ]; then
+  cd "$REPO_ROOT"
+  exec npx --yes "@fission-ai/openspec@${OPENSPEC_VERSION}" "$@"
+fi
+
+exec distrobox enter dev -- bash -c 'cd "$1" && shift && OPENSPEC_TELEMETRY="$OPENSPEC_TELEMETRY" exec npx --yes "@fission-ai/openspec@$0" "$@"' \
+  "$OPENSPEC_VERSION" "$REPO_ROOT" "$@"

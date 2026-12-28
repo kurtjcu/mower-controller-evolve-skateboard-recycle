@@ -168,14 +168,79 @@ MVP feature set:
   HIN = drive), synchronous rectification
 - PWM 31.4 kHz (Timer2, D11/D3; was 20 kHz on D9/D10 until D9 was damaged 2026-12-22). The bench firmware uses **80 %** (40.3 V on a full 12S). The 75 % above
   is the conservative alternative
-- **soft-start ramp**, 0 → setpoint over 10 s (bench setting)
+- **soft-start ramp**, 0 → setpoint over 3 s (was 10 s; Kurt, 2026-12-28)
 - **no enable input (Kurt):** the motor starts (soft ramp) as soon as the
   controller is powered. On/off is the power switch / e-stop. An MCU reset leaves
   all inputs low, so the bridge is off
-- hardware: **fuse + e-stop/contactor** in battery positive, and a **plug-in LiPo cell
+- hardware: **DC breaker in the battery lead** (replaces the fuse, and is the
+  power switch) plus an **e-stop/contactor**, and a **plug-in LiPo cell
   alarm** on the balance lead (instead of a firmware LVC)
 
 Deferred: voltage-compensated duty, firmware LVC, current limiting, braking.
+
+### Protection: DC breaker in the battery lead (Kurt, 2026-12-27)
+
+Moved from the motor lead (2026-12-22). It now also does the fuse's job.
+
+**Part:** Deta **6665-20B**, a 20 A, 2-pole **DC** miniature circuit breaker
+(Deta sells it for solar PV; max voltage 240 V per
+[Deta's product page](https://detaelectrical.com.au/products/miniature-circuit-20a-dc-breaker-2p)).
+"20B" suggests a **B trip curve**. That's inferred from the part number, so
+confirm it on the label **(unconfirmed)**.
+
+**Where:** between the battery and the controller, inside the case, with the
+toggle reachable from outside.
+
+**Why there, not in the motor lead:** a fault inside the controller (a shorted
+MOSFET, or shoot-through) draws from the battery without passing through the
+motor lead. In the battery lead, one breaker covers the controller and the motor.
+
+**Why it must be DC-rated:**
+- The battery current is DC and never reaches zero.
+- An AC-only breaker relies on the current passing through zero to put out the
+  arc. At 50 V DC it may not interrupt.
+- An AC kA rating (e.g. "10 kA") says nothing about DC breaking.
+
+**Why 20 A, B curve:**
+- Rough mowing current at 80 % duty on 12S (~40 V), from published mower data
+  and generic 36 V motors. Not measured on this motor **(unconfirmed)**:
+
+  | Condition | Current |
+  |---|---|
+  | Blade spinning, not cutting | 3–6 A |
+  | Normal mowing | 5–12 A |
+  | Thick grass, in bursts | 15–20 A |
+  | Jammed blade, stalled | likely 100 A or more |
+
+- These are motor currents. The breaker sees battery current, which is roughly
+  duty × motor current: at 80 % duty, 20 A at the breaker is ~25 A in the motor.
+- A B curve trips instantly at 3–5× rating (60–100 A AC, often ~1.4× higher on
+  DC). A stall of ~100 A in the motor is only ~80 A at the breaker, so it may
+  take the slower thermal trip (seconds) instead of the instant one
+  **(unconfirmed)**. Check this once the stall current is known.
+- Motors normally need a C curve for starting inrush. The 3 s soft start
+  removes that inrush. The bulk caps still draw a short spike at switch-on, so
+  watch for nuisance trips.
+- 20 A also sits under the rough ~30 A planning figure for the board
+  ([model history](recon/evolve-model-history.md)).
+
+**Wiring:**
+- Follow the breaker's polarity and line/load markings, and its wiring diagram
+  for how to use the two poles.
+- The cable from the battery to the breaker is **unprotected**. Keep it as short
+  as possible and well insulated.
+- Wiring must be rated ≥ 20 A (2.5 mm² for short runs).
+- Check that its DC breaking capacity (kA, on the label) is above the pack's
+  short-circuit current **(unconfirmed)**.
+
+**After a trip:** find the cause and wait for the blade to stop completely
+before resetting. A spinning motor can feed the bus and keep the Nano running,
+so an early reset could skip the soft start. **Resetting starts the blade**,
+because there is no enable input.
+
+**To do:** measure the real running current with a clamp meter while mowing,
+and the stall current from the winding resistance (bench supply at 2 A constant
+current, locked rotor, I_stall ≈ 40 V ÷ (R + ~0.05 Ω)).
 
 ### Board voltage margins on 12S (50.4 V max)
 
@@ -272,6 +337,8 @@ MCU input would need its own divider.
 
 | Date | Decision | Evidence | Notebook entry |
 |---|---|---|---|
+| 2026-12-27 | **Move the Deta 6665-20B to the battery lead and drop the separate fuse** | One breaker in the battery lead covers controller faults as well as the motor, and works as the power switch | [protection](#protection-dc-breaker-in-the-battery-lead-kurt-2026-12-27) |
+| 2026-12-22 | (Position changed 2026-12-27, see above) **Deta 6665-20B (20 A, 2-pole, DC-rated) breaker in the motor lead**, plus the battery-side fuse kept. Replaces an AC-only Deta MCB | An AC breaker may not interrupt a 50 V DC arc. The B curve trips instantly on a jammed blade; the soft start removes the inrush that would otherwise need a C curve | [protection](#protection-dc-breaker-in-the-battery-lead-kurt-2026-12-27) |
 | 2026-12-20 | **MVP wiring back to option B** (high-side drive: motor + to phases, motor − to battery −). **No enable input** (Kurt): the motor soft-starts at power-up, and on/off is done by switching the power. No watchdog, because the old Nano bootloader gets stuck in a reset loop after a watchdog reset | No current sensing in the MVP, so the low-side shunt gives no reason to flip the motor. With option B the motor leads are at battery − when off | Kurt |
 | 2026-12-20 | ~~**MVP wiring = option B-low**~~ (reverted, see above) (low-side drive): motor + to battery +, motor − to the 6 paralleled phases. The controller switches the motor on by pulling low (LIN = drive, 75 %). Arduino Nano drives the headers | The shunts are low-side (Kurt), so only low-side drive puts the motor current through them as a positive signal. Bootstrap recharges on every drive pulse | Kurt |
 | 2026-12-20 | **MVP = fixed 75 % duty**, soft start, on/off. No voltage compensation. LVC by a plug-in cell alarm | Keep the first build simple. 75 % never exceeds 37.8 V on a full 12S pack | Kurt |
