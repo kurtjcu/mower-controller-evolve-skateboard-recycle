@@ -232,10 +232,10 @@ flowchart LR
   V12["+12 V<br/>J3D 3, 4"] -->|VIN bench / 5 V buck later| MCU
   HIN --> BRIDGE["6 half-bridges"]
   LIN --> BRIDGE
-  POS["battery +<br/>via fuse + e-stop"] --> BRIDGE
+  POS["battery +"] --> CB["DC breaker<br/>Deta 6665-20B<br/>20 A 2P<br/>(+ e-stop)"]
+  CB --> BRIDGE
   BRIDGE --> PH["U V W A B C<br/>tied together"]
-  PH --> CB["DC breaker<br/>Deta 6665-20B<br/>20 A 2P"]
-  CB -->|motor +| M(("Ryobi 36 V<br/>motor"))
+  PH -->|motor +| M(("Ryobi 36 V<br/>motor"))
   M -->|motor −, heavy wire| NEG["battery −"]
 
   classDef hin fill:#f8d7da,stroke:#c00,color:#000
@@ -248,7 +248,7 @@ flowchart LR
   class POS vbus
 ```
 
-Fixed **HIN (drive)** duty: 80 % on the bench firmware, with a 10 s soft-start ramp. LIN fills the
+Fixed **HIN (drive)** duty: 80 % on the bench firmware, with a 3 s soft-start ramp. LIN fills the
 off-time, minus a 2 µs dead time on each side. **Never drive the HIN and LIN groups high at the
 same time.** It starts at power-up (no enable input). When off, both motor leads sit at battery −.
 See [design-notes.md](../design-notes.md) for the rules.
