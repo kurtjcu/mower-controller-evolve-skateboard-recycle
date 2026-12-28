@@ -19,6 +19,10 @@ from `.claude/skills/`) for spec-driven changes when they are wanted. Recon
 findings themselves live in the lab notebook and `docs/recon/`, not in
 OpenSpec specs.
 
+The OpenSpec CLI is not installed globally. Wherever a skill says
+`openspec <args>`, run `bash scripts/openspec <args>` instead. It runs a pinned
+version through npx inside the `dev` distrobox, with telemetry off.
+
 Until then:
 
 - Discoveries go in a dated `lab-notebook/` entry (copy `TEMPLATE.md`).
